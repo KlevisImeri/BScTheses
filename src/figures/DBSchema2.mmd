@@ -1,0 +1,35 @@
+---
+config:
+  theme: neutral
+---
+erDiagram
+    GlobalVars {
+        INTEGER Id PK
+        TEXT Key
+        TEXT Value
+    }
+    Holidays {
+        INTEGER Id PK
+        INTEGER Month
+        INTEGER Day
+        TEXT Name
+        INTEGER Special
+    }
+    WageRates {
+        INTEGER Id PK
+        DECIMAL WeekdayDay
+        DECIMAL WeekdayNight
+        DECIMAL Sunday
+        DECIMAL Holiday
+        DECIMAL EndOfYearSpecialHoliday
+        DECIMAL EndOfYearHoliday
+        DECIMAL ExtraWork
+    }
+    InvoiceVars {
+        INTEGER Id PK
+        INTEGER HouseId
+        INTEGER Year
+        INTEGER Month
+        INTEGER InvoiceNr
+        INTEGER IsPaid
+    }

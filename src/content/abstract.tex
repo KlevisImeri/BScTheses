@@ -1,0 +1,66 @@
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\selectenglish
+\chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
+
+Software has become indispensable in modern life, permeating everything from
+smartphones to satellites. Code inevitably contains bugs that require fixing.
+Software verification is the process of identifying these bugs in computer
+programs or demonstrating their absence.
+
+Formal methods offer rigorous, mathematically precise reasoning for software
+verification. One of the formal verification techniques is model checking,
+which, given a formal model and a property, traverses the entire state space to
+determine whether the property holds within the model. 
+
+The state space of a simple program can grow exponentially fast. Therefore, in
+model checking, a diverse range of algorithms are utilized, such as CEGAR
+(Counterexample-Guided Abstraction Refinement), BMC (Bounded Model Checking),
+IMC (Interpolation-Based Model Checking), and k-Induction (KInd). Each
+technique possesses distinct strengths and weaknesses, meaning some perform
+better than others when dealing with the specific complexities present in
+programs (e.g., types with large value domains, loops, interleavings).
+Consequently, no single model checking algorithm is the best, i.e., none of
+them can effectively resolve all kinds of complexities.
+
+Numerous solutions have been proposed to address this challenge, ranging from
+clever algorithm selection strategies to algorithm portfolios. However, the
+aforementioned approaches still often fail to account for the fact that several
+of these complexities are scattered throughout a single program. A general
+approach to solving this problem is cooperation, which involves sharing and
+utilizing information between different algorithms. This shared information
+comes in different forms, such as invariants, witnesses, automata, or other
+related information. 
+
+A common cooperation strategy is to share partial results in sequential
+portfolios. When an algorithm is deemed insufficient for the given problem, it
+is stopped, partial results are extracted, and shared with the following
+algorithm. Even though a significant amount of work has been dedicated to
+cooperation, the algorithm stopping criteria are often just simple static time
+or memory limits. To the best of our knowledge, detailed heuristics regarding
+when to deem an algorithm insufficient in a way so that it is still
+advantageous to extract partial results are not available in the literature.
+
+Therefore, I explore and compare novel heuristics for several model checking
+algorithms, specifically concerning the retrieval of useful invariants for the
+following algorithm within sequential portfolios. I explain empirically what
+portfolio and stopping combinations might bring valuable results and why.
+
+I implement our heuristics in the Theta model checking framework, where the
+above-mentioned model checking algorithms are already available. I extend its
+portfolio capabilities with the capability to stop an algorithm based on my
+heuristics and to share partial results between algorithms.
+
+To evaluate my work, I design and execute an experiment on the benchmark set of
+the International Software Verification Competition (SV-COMP), analyzing which
+heuristics stand their ground in practice.
+
+\vfill
+\cleardoublepage
+
+\selectthesislanguage
+
+\newcounter{romanPage}
+\setcounter{romanPage}{\value{page}}
+\stepcounter{romanPage}

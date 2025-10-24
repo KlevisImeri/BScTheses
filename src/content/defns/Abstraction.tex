@@ -1,0 +1,143 @@
+\subsection{Abstraction}
+The Abstraion in CEGAR need and ARG and a precision that is always being refined by 
+the refiner. To construct and ARG we will need an Abstract Domain $D$ 
+and an tranfer function $T$. The transfer fucntion needs the set of preciosn $\Pi$ to compute 
+the suscessor states.
+
+\begin{definition}[Abstract Domain]
+An abstract domain is a tuple $D = (S, \top, \perp, \sqsubseteq, \text{expr})$ where
+\begin{itemize}
+    \item $S$ is a (possibly infinite) lattice of abstract states,
+    \item $\top \in S$ is the top element,
+    \item $\perp \in S$ is the bottom element,
+    \item $\sqsubseteq \subseteq S \times S$ is a partial order conforming to the lattice and
+    \item $\text{expr}: S \mapsto \text{FOL}$ is the expression function that maps an abstract state to its meaning (the concrete data states it represents) using a $\text{FOL}$ formula.
+\end{itemize}
+\end{definition}
+
+\begin{definition}[Precision]
+  $\Pi$ is a precision which is a itself is set of precisions.
+  $\Pi$ forms a partially ordered set $(\Pi, \preceq)$, where for any $\pi_1, \pi_2 \in \Pi$, we say $\pi_1$ is \emph{more precise} than $\pi_2$, denoted $\pi_1 \preceq \pi_2$, if and only if for all $s \in S$ and all $\mathrm{Ops}$:
+$$ T(s, \mathrm{Ops}, \pi_1) \sqsubseteq T(s, \mathrm{Ops}, \pi_2) $$
+\end{definition}
+
+\begin{definition}[\textbf{Transfer Function} \cite{citekey_for_18}]
+  Let S be a set ob Abstract States, $\Pi$ be a precision and $\mathrm{Ops}$ a set of operations, then the transfer function is $T: S \times \mathrm{Ops} \times \Pi \mapsto 2^S$
+\end{definition}
+
+In other words, T is a function that takes a abstract state, the precision and the current operation as input 
+adg gives see the successors states, the states which can be reaches by appliing Ops operation witha given precision.
+
+The definition of abstaction is very genearl and from it we can from several types 
+of abstaction. To give each abstaction we have to define their Abstract Doamin D, Trnasfer fucntion T and Precsion $\Pi$. 
+
+\subsection{Boolean Predicate Abstraction}
+
+$D = (\langle \Pi, \wedge, \vee, \neg \rangle,\ \top = \mathbf{true},\ \perp = \mathbf{false},\ s_1 \sqsubseteq s_2 \Leftrightarrow s_1 \Rightarrow s_2,\ \text{expr}(s) = s)$
+
+$\Pi = \{\pi \mid \pi \in \text{FOL predicates}\}$
+$$T(s, op, \pi) = \bigvee \left\{ \bigwedge_{p_i \in \pi, \alpha(v_i)=\text{true}} p_i \wedge \bigwedge_{p_j \in \pi, \alpha(v_j)=\text{false}} \neg p_j \;\middle|\; \alpha \models (s \wedge op \wedge \bigwedge_{p_k \in \pi} (v_k \Leftrightarrow p'_k)) ,\ p_k \xrightarrow{op} p'_k \right\}$$
+% $$T(s, op, \Pi) = \bigvee \{ \bigwedge_{i=1}^{n} l_i \mid l_i \in \{\pi_i, \neg \pi_i\} \} \\ \text{s.t. } \text{IsSatisfiable}(s \wedge op \wedge sp(C, op))}$$
+You can also give the transition fucntion like this:
+$$T(s, op, \pi) = \bigvee \Big\{ c \;\Big|\; c \in C,\ C = \Big\{ \bigwedge_{i=1}^{|\pi|} l_i \;\Big|\; l_i \in \{\pi_i, \neg \pi_i\},\ \forall \pi_i \in \pi \Big\},\ \exists \alpha: \alpha \models s \wedge op \wedge c',\ c \xrightarrow{op} c' \Big\}$$
+
+
+\subsection{Cartesian Predicate Abstraction}
+$D = (\langle \Pi \cup \{\neg p \mid p \in \Pi\}, \wedge \rangle,\ \top = \mathbf{true},\ \perp = p \wedge \neg p,\ s_1 \sqsubseteq s_2 \Leftrightarrow s_1 \Rightarrow s_2,\ \text{expr}(s) = s)$
+
+$\Pi = \{\pi \mid \pi \in \text{FOL predicates}\}$
+$$T(s, op, \pi) = \bigwedge \{ p_i \mid p_i \in \pi,\, s \wedge op \Rightarrow p'_i \} \wedge \bigwedge \{ \neg p_j \mid p_j \in \pi,\, s \wedge op \Rightarrow \neg p'_j \}$$
+
+\subsection{Explicit Value Abstraction}
+$V \text{ is a set of program variables.}$
+
+$D_v \text{ is the domain of variable v. }$
+
+$\text{expr}(s) = \begin{cases} 
+\mathbf{false} & \text{if } s = \perp \\ 
+\bigwedge_{v,\, s(v) \neq \top_{d_v}} (v = s(v)) & \text{otherwise} 
+\end{cases}$
+
+
+$D = \{ s: V \mapsto (D_v \cup \{ \top_{d_v}, \perp_{d_v} \}) , 
+\top(v) = \top_{d_v} \forall v , 
+\prep(v) = \exi v \text{ s.t } s(v) = \perp_{d_v}, 
+s_1 \sqsubseteq s_2 \Leftrightarrow \forall v,\, (s_1(v) \sqsubseteq_{d_v} s_2(v)) , 
+\text{expr}(s) \}$
+
+$\Pi \subseteq V$
+$$ 
+  T(s, op, \pi) = s',\quad 
+  s'(v) = \begin{cases} 
+    v \xrightarrow{op} v' & v \in \pi \\ 
+    \top_{d_v} & \text{otherwise} 
+  \end{cases}
+$$ 
+
+As it can be seen Expli Value Abstaction only uses the equal operation to represent the states while Carteion Predicate 
+negatoin and the and operta (which usin this you can make the equal x>0 and not x>2), while the boolean predicate also 
+has the power of or. The expresoin power goes up but the computatoin cost for the transition function also goes up.
+
+\subsection{Abstraction with Locatoins}
+
+In the context of the XCFA, it is essential to track not only the abstract
+state ($s$) but also the program locations ($l$). This is necessary because the
+primary objective is to determine whether an error at a specific location is
+ever reachable. The fundamental approach involves traversing the XCFA to find
+an error location sequence, such as $l_0, l_1, \dots, l_{\text{error}}$, if the
+error location exists. However, this method is insufficient because it does not
+account for the fact that some conditional branches (e.g., an \texttt{if}
+branch) may never be traversed by the program because the branch condition is
+never fulfilled. Therefore, to determine the feasibility of an \texttt{if}
+branch's execution, we must maintain the state of the program, specifically the
+range of values that can be assigned to the variables. This can be achieved by
+using either Explicit States or Predicate States. For instance, if the current
+abstract state implies that $x>10$, then the branch conditioned on $x \le 10$
+will not be traversed, and consequently, any error location within that branch
+will never be reached.
+
+In other words, we are trying to check for the existence of an abstract path $P$:
+$$P = (l_0, s_0) \xrightarrow{\text{op}_0} (l_1, s_1) \xrightarrow{\text{op}_1} \dots \xrightarrow{\text{op}_{n-1}} (l_n, s_n) \xrightarrow{\text{op}_n} (l_{\text{error}}, s_{n+1})$$
+
+This path relies on two combined concepts:
+\begin{enumerate}
+    \item The operations ($\text{op}_i$) located on the XCFA edges, which are applied to the abstract states.
+    \item The edges themselves, which define the transition to the next location.
+\end{enumerate}
+Putting these two concepts together yields an extended transfer function $T_{\mathcal{L}}$. A pair $s_{\mathcal{L}} = (l, s)$ represents a state in this extended abstract domain, $D_{\mathcal{L}}$.
+
+
+Now lests precicely define $D_l$ and $T_l$.
+
+\begin{definition}[Abstract Domain with Locations]
+Let $\mathcal{L}$ be the set of locations from a Formal Model, and let $S$ be the set of abstract states from the base abstract domain $D$. The abstract domain $D$ extended with locations is a tuple $D_{\mathcal{L}} = (S_{\mathcal{L}}, \top_{\mathcal{L}}, \perp_{\mathcal{L}}, \sqsubseteq_{\mathcal{L}}, \text{expr}_{\mathcal{L}})$ where:
+\begin{itemize}
+    \item $S_{\mathcal{L}} = \mathcal{L} \times S$, which is the set of abstract states paired with a location.
+    \item $\top_{\mathcal{L}} = \{(l, \top) \mid l \in \mathcal{L}\}$, which is the set of top elements, one for each location.
+    \item $\perp_{\mathcal{L}} = \{(l, \perp) \mid l \in \mathcal{L}\}$, which is the set of bottom elements, one for each location.
+    \item The partial order $\sqsubseteq_{\mathcal{L}}$ is defined such that for any two extended abstract states $s_{1\mathcal{L}} = (l_1, s_1)$ and $s_{2\mathcal{L}} = (l_2, s_2)$, we have $s_{1\mathcal{L}} \sqsubseteq_{\mathcal{L}} s_{2\mathcal{L}}$ if and only if $l_1 = l_2$ and $s_1 \sqsubseteq s_2$.
+    \item $\text{expr}_{\mathcal{L}} \equiv \text{expr}$, where $\text{expr}$ is the expression function of the base abstract domain.
+\end{itemize}
+\end{definition}
+
+Before defining the extended transfer function $T_{\mathcal{L}}$, we first
+introduce the concept of location-dependent precision, $\Pi_{\mathcal{L}}$.
+
+\begin{definition}[Precision with Locations]
+  Let $\mathcal{L}$ be the set of locations from a formal model. Then  
+  $\Pi_{\mathcal{L}} = \{ (l, \Pi) \mid l \in \mathcal{L} \text{ and } \Pi \text{ is a precision} \}$.
+\end{definition}
+
+When each location can be mapped to a potentially different precision, this is known as \textbf{local precision}.
+If the same precision is used for all locations, this is knows as \textbf{global precision}.
+It follows that the global precision strategy is merely a special case of the
+more general local precision approach.
+
+\begin{definition}[\textbf{Transfer Function with Locatoins}]
+Let $\mathcal{L}$ be the set of locations from an Formal Model, S be a set ob Abstract States, $\Pi_{\mathcal{L}}$ be a
+  precision dependin in location and $\mathrm{Ops}$ a set of operations, then the transfer function with Locatoins is
+  $T_{\mathcal{L}}: S_{\mathcal{L}} \times \mathrm{Ops} \times \Pi_{\mathcal{L}} \to 2^{S_{\mathcal{L}}}$.
+\end{definition}
+
+\emph{An Abstraction with Locations is an Abstraction in itself which can be conbined with other abstractions}. 
+For expmaple you can keep track of locations and also have Explicit Value abstractoin or Cartesian Predicatge Abstraction.

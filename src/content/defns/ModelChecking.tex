@@ -1,0 +1,52 @@
+\section{Model Checking}
+
+\emph{Model checking} is a formal verification technique that systematically explores
+all possible \emph{states} and \emph{transitions} (the state space) of a \emph{formal model}
+(representation) of the system to determine if it satisfies a formally
+specified property~\cite{HandbookMC}~\cite{Akos}.
+
+The simples and them most fundamental usages of model checking is in 
+\emph{Reachability Analysis}. In other words given a \emph{Safety Propety} it is 
+possible to reach the undesirble staes wher this poperty is violated.
+algorithm \ref{AlgReachability} is an example of a genarl model checking algorihtm for Reachability.
+
+\begin{algorithm}
+\caption{Model Checking for Safety Property (Reachability) $P$}
+\label{AlgReachability}
+\begin{algorithmic}[1]
+  \State Define $E :=$ the set of states that violate property $P$ (the error states).
+  \State Let $Q :=$ the set of initial states.
+  \State Let $\text{Tran}(Q) :=$ the set of states reachable from $Q$ in a single step. 
+  \While{$Q \cap E = \emptyset$ and not all states visited}
+    \State $Q \gets Q \cup \text{Tran}(Q)$ \Comment{Expand $Q$ with newly reached states}
+  \EndWhile
+  \If{$Q \cap E \neq \emptyset$}
+    \State \Return "Unsafe: Property $P$ is violated."
+  \Else
+    \State \Return "Safe: Property $P$ holds."
+  \EndIf
+\end{algorithmic}
+\end{algorithm}
+
+
+
+% \begin{algorithm}
+% \caption{Model Checking Reachability}
+% \begin{algorithmic}
+%   \State Let $P :=$ desired property
+%   \State Let $Q :=$ set of initial states
+%   \While{$not P is not fullfilled Q$ and not all states visited}
+%     \State $Q \gets Q \cup \text{Tran}(Q)$
+%   \EndWhile
+% \end{algorithmic}
+% \end{algorithm}
+
+% - Q = {inicial states}
+% - Tran: Q -> Q' := transition fucntion
+% The alogrithm looks soemthin liek this:
+% let q := the desired state to reach
+% let Q  := {inicial states}
+% whiel(q \in Q  or all states are visited) { 
+%   Q = tran(Q)
+% }
+

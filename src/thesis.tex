@@ -24,6 +24,16 @@
 \newcommand{\vikkonzulensCVezeteknev}{}
 \newcommand{\vikkonzulensCKeresztnev}{}
 
+\newcommand{\toolname}[1]{\textsc{#1}}
+\newcommand{\toolTheta}{\toolname{Theta}\xspace}
+\newcommand{\myfig}[5][h]{
+  \begin{figure}[#1] 
+    \centering
+    \includegraphics[width=#2]{#3} 
+    \caption{#4} 
+    \label{#5} 
+  \end{figure}
+}
 
 \input{include/tdk-variables}
 \newcommand{\szerzoMeta}{\vikszerzoVezeteknev{} \vikszerzoKeresztnev}
@@ -72,6 +82,7 @@
 \include{content/transferOfPartialResults}
 \include{content/stopingHeuristics}
 \include{content/evaluation}
+\include{content/FutureWork}
 
 % \include{content/conclusion}
 

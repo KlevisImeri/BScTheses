@@ -6,9 +6,6 @@ For the latex text above:
 - write it in latex in a code block so i can copy it
 - please write only the latex as output. Dont give me any other sugesstion.
 - done use any subsections or chapetrs or document headline they are already made
-- Please maek the names conssitent and also break after a 100 leters. 
-- Dont remove any senctices but try to make the layout minimal than means that 
-when the latex is rendered it should be visually compressed.
 ```
 
 \begin{figure}[htbp]

@@ -1,0 +1,56 @@
+\section{CFA \& XCFA}
+
+To perform model checking, a program written in source code must first be transformed into a \emph{formal model}
+of the chosing. 
+One of a prominent formal models is \emph{Control-Flow Automaton} (CFA).
+
+\begin{definition}[Control-flow automata] Let:
+\begin{itemize}
+  \item $v :=$ variable
+  \item $D_v :=$ domain of variable $v$
+  \item $\varphi$ is an expression $\Rightarrow \mathrm{var}(\varphi) = \{\forall v \mid v \in \varphi\}$
+  \item $\text{predicate} := p: D_{v_i} \times \dots \times D_{v_n} \to \{\text{true}, \text{false}\}$
+\end{itemize}
+A control-flow automaton is a tuple $\mathrm{CFA} = (V, L, l_0, E)$ where:
+\begin{itemize}
+  \item $V := \{v_1, \dots, v_n \mid \mathrm{domain}(v_i) = D_{v_i} \}$
+  \item $L := \{$program locations modeling the program counter$\}$
+  \item $l_0 \in L :=$ initial program location
+  \item $E \subseteq L \times \mathrm{Ops} \times L := \{$directed edges representing operations$\}$
+  \item $\mathrm{Ops} = \{ \mathrm{op} \mid \mathrm{op} = \text{assignment} \lor \mathrm{op} = \text{assumption} \}$
+  \begin{itemize}
+    \item $\text{assignment} := (v := \varphi)$ s.t. $v \in V \land \varphi \in D_v \land \mathrm{var}(\varphi) \subseteq V$
+    \item $\text{assumption} := [\varphi]$ s.t. $\varphi := \text{predicate} \land \mathrm{var}(\varphi) \subseteq V$
+  \end{itemize}
+\end{itemize}
+\end{definition}
+
+\input{figures/XCFAExample.tex}
+
+Evidently, a Control Flow Automaton (CFA) is a formalism based on graphs~\cite{Akos}.
+Furthermore, \emph{assignment} and \emph{assumption} statements can be represented as \emph{transition functions},
+making them applicable in model checking.
+
+\begin{align}
+\mathrm{tran}\bigl(v := \varphi\bigr)
+&\;=\;
+\bigl(v' = \varphi\bigr)
+\;\land\;
+\bigwedge_{\,u \in V \setminus \{v\}} (u' = u),
+\\
+\mathrm{tran}\bigl([\psi]\bigr)
+&\;=\;
+\psi
+\;\land\;
+\bigwedge_{\,v \in V} (v' = v).
+\end{align}
+
+
+Although for the purpos of this report only the Control Flow Automaton (CFA) is
+needed, the actuall implementation and evaluation of portfolios exchaning
+partial results in \toolTheta employs an \emph{Extended Control Flow Automaton}
+(XCFA). The XCFA is simply a version of a CFA designed to manage more intricate
+processes, including multithreading. However, in our current implementation, we
+don't utilize any of the additional capabilities offered by the XCFA. Shown in
+Figure~\ref{XCFAExample} is an example of a C program and its corresponding
+XCFA. 

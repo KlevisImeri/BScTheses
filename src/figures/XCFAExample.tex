@@ -1,0 +1,123 @@
+\begin{figure}[h]
+  \centering
+  \begin{minipage}[t]{0.35\textwidth}
+\begin{lstlisting}[
+    style=c,
+    label=lst:code,
+    numbers=left,
+    firstnumber=1,
+    numberstyle=\tiny\color{gray}
+]
+int main() {
+  unsigned char n = nondet();
+  if (n == 0) return 0; 
+
+  unsigned char v = 0;
+  unsigned char s = 0;
+  unsigned int i = 0; 
+  while (i < n) {
+    v = nondet();
+    s += v;
+    ++i;
+  } 
+
+  if (s < v) { 
+    reach_error(); 
+    return 1; 
+  }
+
+  return 0;
+}\end{lstlisting}
+  \end{minipage}
+  \hspace{1cm}
+\begin{tikzpicture}[
+    node distance=2cm,
+    >={Stealth[scale=1.2]},
+    baseline=(current bounding box.north),
+    every edge/.style={draw, ->},
+    solidnode/.style={draw, circle, minimum size=1.0cm},
+    startnode/.style={solidnode, fill=black!20},
+    errornode/.style={solidnode, fill=red!20},
+    retnode/.style={solidnode, fill=green!20},
+    font=\scriptsize
+]
+
+% Main nodes
+\node[startnode] (l0) {$\text{start}$};
+\node[solidnode, below of=l0] (l1) {$\ell_1$};
+\node[retnode, below left=1.5cm of l1] (ret0) {ret};
+\node[solidnode, below right=1.5cm of l1] (l2) {$\ell_2$};
+\node[solidnode, below of=l2] (l3) {$\ell_3$};
+\node[solidnode, left of=l3, node distance=3cm] (l4) {$\ell_4$};
+\node[solidnode, below of=l4] (l5) {$\ell_5$};
+\node[solidnode, below of=l3] (l6) {$\ell_6$};
+\node[retnode, below of=l6] (ret1) {ret};
+\node[solidnode, left of=ret1] (l7) {$\ell_7$};
+\node[errornode, below of=l7] (err) {err};
+
+% Edges with consistent multi-line labels
+\path 
+    % Initial assignment of n
+    (l0) edge node[right, align=left] {%
+        $n := \text{nondet}()$ \\
+        $\text{wp} := 1$ \\
+        $\text{run} := \text{true}$%
+    } (l1)
+    
+    % Branch on n == 0
+    (l1) edge node[above left, align=left] {%
+        $[n = 0]$ \\
+    } (ret0)
+    (l1) edge node[above right, align=left] {%
+        $[n \neq 0]$ \\
+    } (l2)
+    
+    % Initialize variables v, s, i
+    (l2) edge node[right, align=left] {%
+        $v,s,i := 0$ \\
+        $\text{wp} := 2$ \\
+        $\text{run} := \text{true}$%
+    } (l3)
+    
+    % Loop condition
+    (l3) edge node[above, align=left] {%
+        $[i < n]$ \\
+    } (l4)
+    (l3) edge node[right, align=left] {%
+        $[i \geq n]$ \\
+    } (l6)
+    
+    % Generate new v
+    (l4) edge node[left, align=left] {%
+        $v := \text{nondet}()$ \\
+        $\text{wp} := 3$ \\
+        $\text{run} := \text{true}$%
+    } (l5)
+    
+    % Loop body
+    (l5) edge[bend left=30] node[below, align=left] {%
+        $s := s + v$ \\
+        $i := i + 1$ \\
+    } (l3)
+    
+    % Final check
+    (l6) edge node[left, align=left] {%
+        $[s < v]$ \\
+        $\text{wp} := 4$ \\
+        $\text{run} := \text{true}$%
+    } (l7)
+    (l6) edge node[below right, align=left] {%
+        $[s \geq v]$ \\
+    } (ret1)
+    
+    % Error transition
+    (l7) edge node[right, align=left] {%
+        $\text{wp} := 5$ \\
+        $\text{run} := \text{true}$%
+    } (err);
+
+\end{tikzpicture}
+\caption{The unsafe C program on the left and its corresponding XCFA on the right.}
+  \label{XCFAExample}
+\end{figure}
+

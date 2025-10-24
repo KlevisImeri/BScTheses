@@ -10,7 +10,7 @@ convert_mermaid:
 				pdf_file="$${file%.mmd}.pdf"; \
 				if [ ! -f "$$pdf_file" ] || [ "$$file" -nt "$$pdf_file" ]; then \
 					echo "Converting $$file to PDF..."; \
-					mmdc -i "$$file" -o "$$pdf_file" -f; \
+					mmdc -t "neutral" -i "$$file" -o "$$pdf_file" -f; \
 				else \
 					echo "$$pdf_file is up to date."; \
 				fi; \

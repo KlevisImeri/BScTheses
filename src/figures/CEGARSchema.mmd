@@ -1,0 +1,19 @@
+flowchart LR
+  Safe(Safe)
+  Unsafe(Unsafe)
+  ARG(ARG)
+  Π(Π)
+  ARG --> Abstraction
+  Π --> Abstraction
+  subgraph Abstraction
+    Expand("Expand(ARG,Π)")
+  end
+  Abstraction --> Safe
+  Expand --ARG--> Feasible
+  subgraph Refinement
+    Feasible("FeasibilityCheck(ARG)")
+    Feasible --"Spurious"--> PruningRefine
+    PruningRefine("Prune(ARG) & Refine(Π)")
+  end
+  PruningRefine --"(Arg,Π)"--> Expand
+  Feasible --> Unsafe

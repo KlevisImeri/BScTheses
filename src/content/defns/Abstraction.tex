@@ -53,17 +53,16 @@ $V \text{ is a set of program variables.}$
 
 $D_v \text{ is the domain of variable v. }$
 
-$\text{expr}(s) = \begin{cases} 
-\mathbf{false} & \text{if } s = \perp \\ 
-\bigwedge_{v,\, s(v) \neq \top_{d_v}} (v = s(v)) & \text{otherwise} 
-\end{cases}$
-
-
-$D = \{ s: V \mapsto (D_v \cup \{ \top_{d_v}, \perp_{d_v} \}) , 
-\top(v) = \top_{d_v} \forall v , 
-\prep(v) = \exi v \text{ s.t } s(v) = \perp_{d_v}, 
-s_1 \sqsubseteq s_2 \Leftrightarrow \forall v,\, (s_1(v) \sqsubseteq_{d_v} s_2(v)) , 
+$D = \{ s\ |\ s: V \mapsto (D_v \cup \{ \top_{d_v}, \perp_{d_v} \}), 
+\top(v) = \top_{d_v} \forall v,\ 
+\perp \Leftrightarrow \exists v \text{ s.t } s(v) = \perp_{d_v}\ 
+s_1 \sqsubseteq s_2 \Leftrightarrow \forall v,\, s_1(v) = s_2(v) \lor s_1(v) = \perp_{d_v} \lor s_2(v) = \top_{d_v},\  
 \text{expr}(s) \}$
+
+$\text{expr}(s) = \begin{cases} 
+  \mathbf{false} & \text{if } s = \perp \\ 
+  \bigwedge_{v,\, s(v) \neq \top_{d_v}} (v = s(v)) & \text{otherwise} 
+\end{cases}$
 
 $\Pi \subseteq V$
 $$ 

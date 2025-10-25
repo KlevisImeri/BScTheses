@@ -1,7 +1,21 @@
 \subsection{ARG}
 ARG is a core compoenent of the CEGAR algorihtms. After 
 we reviews Abstraction in secition \ref{CEGAR} now we are 
-ready to precisely define the ARG.
+ready to precisely define the ARG. 
 
+\begin{definition}[Abstract Reachability Graph]
+Let an abstraction be defined by an Abstract Domain $D = (S, \top, \perp, \sqsubseteq, \text{expr})$, a precision $\Pi$, and a transfer function $T$. An Abstract Reachability Graph (ARG) is a tuple $ARG = (N, E, C)$, where:
+\begin{itemize}
+    \item $N \subseteq S$ is the set of \emph{nodes}.
+    \item $E \subseteq N \times Ops \times N$ is the set of \emph{directed edges}. $(s_1, op, s_2) \in E \Leftrightarrow T(s_1, op, \Pi) = s_2$.
+    \item $C \subseteq E$ is the set of \emph{covered-by edges}. $(s_1, op, s_2) \in C \Leftrightarrow s_1 \sqsubseteq s_2$.
+\end{itemize}
+\end{definition}
 
+The presence of nodes and directed edges is obvious, but the central question
+concerns the reason for \emph{coverage-by} edges. If, during the traversal of
+the state space, an edge $s_1 \to s_2$ is found such that $s_1 \sqsubseteq s_2$,
+then further exploration from $s_1$ can be halted. This is due to the fact that
+$s_2$ covers $s_1$. Exploring $s_2$ implicitly covers the
+exploration that would have proceeded from $s_1$.
 

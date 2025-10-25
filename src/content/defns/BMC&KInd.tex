@@ -1,0 +1,130 @@
+\section{BMC \& KInd}
+The Bounded Model Checking (BMC) algorihtm has a vast implementatoin in todays verficaition therefore it
+can be tranlsted to be sloeved with BDD's, SAT/SMT or other methods. For our 
+current report wer are only interested in BMC and KInd using the the SAT/SMT.
+
+First lets define Transtion System.
+\begin{definition}[Transition System]
+A transition system $M$ is a tuple $M = (S, I, T)$ where:
+\begin{enumerate}
+    \item $S$ is the set of States. All the configuration the system can be in.
+    \item $I \subseteq S$ is the set of Initial States. The Initial Stetes the system is in. 
+    \item $T \subseteq S \times S$ is the Transition Relation. If $(s, s') \in  T$ that 
+    implies that the system can transition to $s'$ from $s$.
+\end{enumerate}
+\end{definition}
+The system here for us is the Program. And the states are just FOL expressions 
+of program varibles with the locations in the program.
+
+\begin{definition}[BMC Query]
+Let $M = (S, I, T)$ be a Transition System.
+Let $\mathbf{P}(s)$ be a formula representing all states satisfying a safety property, 
+and let $k \in \mathbb{Z}^+$ be the time bound.
+
+To perform Bounded Model Checking (BMC) using a SAT/SMT solver, we construct the Bounded Safety Formula $\mathbf{\Phi}_k$ as follows:
+
+$$\mathbf{\Phi}_k = \mathbf{I}(s_1) \land \bigwedge_{i=1}^{k-1} \mathbf{T}(s_i, s_{i+1}) \land \bigvee_{i=1}^{k} \overline{\mathbf{P}(s_i)}$$
+
+\end{definition}
+
+If $\mathbf{\Phi}_k$ is satiffied that mean that there exists path of length
+$k$ or less that violates the safety property $\mathbf{P}$ else the progrtam 
+is safe for the bound k.
+To put it simple BMC just check all the path of length k or less in the program 
+if there is any path that leadas to erros. It can 
+be clearly seen that this BMC is complete to only a bound k.
+
+For a conctrete example lets suppose we have a CFA, we are keeping 
+track of concrete state (explict value stes for all varibles and the location).
+So our transtion system is jutst 
+$M=(S, I, T) \text{ where } S = L \times \{ s \mid s : V \to D_v \cup \{ \top_{dv}, \perp_{dv} \} \}, \ I = \{ (l_{\text{start}}, s_{\text{init}}) \mid s_{\text{init}}(v) = \top_{dv} \}, \ T = \{ ((l, s), (l', s')) \in S \times S \mid \exists (l ,op, l') \in E_{CFA} \land s' \neq \perp \}$
+we chose a bound of $k=5$ to unroll CFA. The frist 
+transtion will be taken by the \texttt{uchar i=1} so we ill have 2 transtions 
+left to unrol the loop and one to exit and one to dicide the assert. 
+Figure \ref{CFAUnroll} shows the CFA left and the CFA 
+after being unrolled. The property we want to check is 
+$P(S = (l, s)) = (\text{loc} \neq \text{err})$.
+The transtion relatoin si defined in such a way that the transtions which 
+$\perp$ make the stae the botom state are removed. This just tell that 
+the transtion relation check if i satisfies the asssumtions if no 
+then doest include tha transtoin in the relations.
+The BMC query is: 
+
+\begin{align*}
+\mathbf{\Phi}_4 = &
+\underbrace{(\text{loc}_1 = \ell_1 \land i_1 = 1)}_{\mathbf{I}(s_1)} \\
+\land &
+\underbrace{(\text{loc}_2 = \ell_1 \land i_2 = i_1 + 1)}_{\mathbf{T}(s_1, s_2) \text{ (Loop 1)}} \land
+\underbrace{(\text{loc}_3 = \ell_1 \land i_3 = i_2 + 1)}_{\mathbf{T}(s_2, s_3) \text{ (Loop 2)}} \\
+\land &
+\underbrace{(\text{loc}_4 = \ell_2 \land i_4 = i_3)}_{\mathbf{T}(s_3, s_4) \text{ (Loop Exit)}} \land
+\underbrace{ (\text{loc}_5 = \text{ret} \land i_5 = i_4)}_{\mathbf{T}(s_4, s_5) \text{ (Assertion)}} \\
+\land &
+\Big(
+  \underbrace{(\text{loc}_1 = \text{err})}_{\overline{\mathbf{P}(s_1)}} \lor
+  \underbrace{(\text{loc}_2 = \text{err})}_{\overline{\mathbf{P}(s_2)}} \lor
+  \underbrace{(\text{loc}_3 = \text{err})}_{\overline{\mathbf{P}(s_3)}} \lor
+  \underbrace{(\text{loc}_4 = \text{err})}_{\overline{\mathbf{P}(s_4)}} \lor
+  \underbrace{(\text{loc}_5 = \text{err})}_{\overline{\mathbf{P}(s_5)}}
+\Big)
+\end{align*}
+
+\input{figures/CFAUnrolled.tex}
+
+In real
+
+The BMC woudl conldue that the progharm is corret beacues our bound is $k=4$. 
+For the bmc to find the error we woudl need a bond of k=11, because assert 
+check for i<10 so we would need to unrol 10 times.
+
+To fix the incompleted of BMC several soltoin are propused as Kind and IMC. 
+Kind is nothing more then just an extesntion of BMC. Classis Spli-Case Kind 
+is perfomed in two steps the Base Case whcih is just a BMC quary with bound k. 
+and the step case where we perfomr induction. 
+
+\begin{definition}[K-Induction Queries]
+Let $M = (S, I, T)$ be a Transition System.
+Let $\mathbf{P}(s)$ be a formula representing all states satisfying a safety property, 
+and let $k \in \mathbb{Z}^+$ be the time bound.
+
+To perform K-Induction, we perform two steps. 
+\begin{enumerate}
+    \item \textbf{Base Step:} Check that there does not exits any paths with size less then k that lead to and error, therefor we check if BMC formula is unsatisfiable.
+    $$\mathbf{\Phi}_k = \mathbf{I}(s_1) \land \bigwedge_{i=1}^{k-1} \mathbf{T}(s_i, s_{i+1}) \land \bigvee_{i=1}^{k} \overline{\mathbf{P}(s_i)}$$
+    \item \textbf{Inductive Step:} Check if the property is inductive for any path of length $k$. 
+    This cam be done by checking that the following formula is \textbf{unsatisfiable}.
+    $$\mathbf{\Psi}_k = \left( \bigwedge_{i=1}^{k} \mathbf{T}(s_i, s_{i+1}) \right) \land \left( \bigwedge_{i=1}^{k} \mathbf{P}(s_i) \right) \land \overline{\mathbf{P}(s_{k+1})}$$
+\end{enumerate}
+If the Base Step is unsatisfiable up to bound $k$ and the Inductive Step is also unsatisfiable for bound $k$, the property $\mathbf{P}$ is proven to be an invariant of the system.
+\end{definition}
+
+A better way to expling the Induction step is to rearange the formula as shown below.
+$$
+\mathbf{\Psi}_k = \underbrace{\mathbf{P}(s_1) \land \mathbf{T}(s_1, s_2) \land \dots \land \mathbf{P}(s_k)}_{\text{Part 1: The Hypothesis}} \land \underbrace{\mathbf{T}(s_k, s_{k+1})}_{\text{Part 2: The Next Step}} \land \underbrace{\overline{\mathbf{P}(s_{k+1})}}_{\text{Part 3: The Contradiction}}
+$$
+
+The intuition behind K-Induction is that the bigger the bound (the more you unroll) 
+the more context ans a stronger set of assumtions (the hypothesis) so proving 
+the inductoin step becomes easier.
+
+For the example in fig \ref{CFAUnroll} the Inductive Step query woud be:
+
+\begin{align*}
+\mathbf{\Psi}_4 = & 
+    \left. 
+    \begin{aligned}
+        & \underbrace{(\text{loc}_1 \neq \text{err})}_{\mathbf{P}(s_1)} \\
+        \land & \underbrace{(\text{loc}_2 = \ell_1 \land i_2 = i_1 + 1)}_{\mathbf{T}(s_1, s_2)} \land \underbrace{(\text{loc}_2 \neq \text{err})}_{\mathbf{P}(s_2)} \\
+        \land & \underbrace{(\text{loc}_3 = \ell_1 \land i_3 = i_2 + 1)}_{\mathbf{T}(s_2, s_3)} \land \underbrace{(\text{loc}_3 \neq \text{err})}_{\mathbf{P}(s_3)} \\
+        \land & \underbrace{(\text{loc}_4 = \ell_1 \land i_4 = i_3 + 1)}_{\mathbf{T}(s_3, s_4)} \land \underbrace{(\text{loc}_4 \neq \text{err})}_{\mathbf{P}(s_4)} 
+    \end{aligned} 
+    \right \} && \text{Part 1: The Hypothesis} \\
+    & \land \underbrace{(\text{loc}_5 = \ell_1 \land i_5 = i_4 + 1)}_{\mathbf{T}(s_4, s_5)} \bigg\} \text{Part 2: The Next Step} \\
+    & \land \underbrace{(\text{loc}_5 = \text{err})}_{\overline{\mathbf{P}(s_5)}} \bigg\} \text{Part 3: The Contradiction}
+\end{align*}
+
+
+
+
+
+

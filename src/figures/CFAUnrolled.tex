@@ -1,0 +1,132 @@
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \begin{lstlisting}[style=c]
+    uchar i=1;
+    while (i) {
+      i++; 
+    }
+    assert(i<10);\end{lstlisting}
+    
+    % ROLLED CFA (ORIGINAL)
+    \begin{tikzpicture}[
+        node distance=2cm,
+        >={Stealth[scale=1.2]},
+        baseline=(current bounding box.north),
+        every edge/.style={draw, ->},
+        solidnode/.style={draw, circle, minimum size=1.0cm},
+        startnode/.style={solidnode, fill=black!20},
+        errornode/.style={solidnode, fill=red!20},
+        retnode/.style={solidnode, fill=green!20},
+        font=\scriptsize
+    ]
+    
+    % Nodes
+    \node[startnode] (l0) {$\text{start}$};
+    \node[solidnode, below of=l0, node distance=1.5cm] (l1) {$\ell_1$}; % Loop head/body
+    \node[solidnode, below of=l1, node distance=1.5cm] (l2) {$\ell_2$}; % Assertion check
+    \node[errornode, right of=l2, node distance=2.2cm] (err) {$\text{err}$}; % Error node
+    \node[retnode, left of=l2, node distance=2.2cm] (ret) {$\text{ret}$}; 
+
+    % Edges
+    \path 
+       % Initialization
+       (l0) edge node[right, align=left] {%
+            $i := 1$
+        } (l1)
+        
+        % Loop entry/body: i != 0 (TRUE)
+        (l1) edge[loop left] node[left, align=left] {%
+            $[i \neq 0]$\\
+            $i := i + 1$ 
+        } (l1)
+    
+        % Loop exit: i = 0 (FALSE)
+        (l1) edge node[right, align=left] {%
+            $[i = 0]$
+        } (l2)
+    
+        % Assertion success: end program
+        (l2) edge node[below, align=left] {%
+            $[i < 10]$
+        } (ret)
+
+        % Assertion failure: go to error
+        (l2) edge node[below, align=left] {%
+            $[i \geq 10]$
+        } (err);
+
+    \end{tikzpicture}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    % UNROLLED CFA (k=4)
+    \begin{tikzpicture}[
+        node distance=2cm,
+        >={Stealth[scale=1.2]},
+        baseline=(current bounding box.north),
+        every edge/.style={draw, ->},
+        solidnode/.style={draw, circle, minimum size=1.0cm},
+        startnode/.style={solidnode, fill=black!20},
+        errornode/.style={solidnode, fill=red!20},
+        retnode/.style={solidnode, fill=green!20},
+        unrollnode/.style={draw, rectangle, rounded corners, minimum size=1.0cm, fill=blue!20},
+        font=\scriptsize
+    ]
+    
+    % Nodes
+    \node[startnode] (l0) {$\text{start}$};
+    \node[solidnode, below of=l0, node distance=1.5cm] (l1_0) {$\ell_{1}^0$}; % i=1 (State s1)
+    
+    \node[solidnode, below of=l1_0, node distance=1.7cm] (l1_1) {$\ell_{1}^1$}; % i=2 (State s2)
+    \node[solidnode, below of=l1_1, node distance=1.7cm] (l1_2) {$\ell_{1}^2$}; % i=3 (State s3)
+    
+    % Unroll termination node/Assertion location (s5)
+    \node[unrollnode, below of=l1_2, node distance=1.5cm] (l2_2) {$\ell_{2}^2$}; 
+    
+    % Error node
+    \node[errornode, right of=l2_2, node distance=2.5cm] (err) {$\text{err}$};
+    
+    \node[retnode, left of=l2_2, node distance=2.5cm] (ret) {$\text{ret}$};
+
+    % Edges
+    \path 
+       % Initial Assignment (i=1)
+       (l0) edge node[right, align=left] {%
+            $i := 1$
+        } (l1_0)
+        
+        % T(s1, s2): Loop Body 1
+        (l1_0) edge node[right, align=left] {%
+            $[i \neq 0]$\\
+            $i := i + 1$
+        } (l1_1)
+    
+        % T(s2, s3): Loop Body 2
+        (l1_1) edge node[right, align=left] {%
+            $[i \neq 0]$\\
+            $i := i + 1$
+        } (l1_2)
+
+        (l1_2) edge node[right, align=left] {%
+            $[i \neq 0]$\\
+        } (l2_2)
+
+        % Error check (s5)
+        (l2_2) edge node[below, align=left] {%
+            $[i \geq 10]$
+        } (err)
+        
+        % Success check (s5)
+        (l2_2) edge node[below, align=left] {%
+            $[i < 10]$
+        } (ret);
+        
+    \end{tikzpicture}
+  \end{minipage}
+
+  \caption{A simple \texttt{while loop} and its CFA (left). Unrolled (Simplified) CFA with a bound of $k=5$ (right).}
+  \label{CFAUnroll}
+\end{figure}

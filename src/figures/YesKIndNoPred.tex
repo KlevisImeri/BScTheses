@@ -1,0 +1,90 @@
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{\textwidth} 
+    \centering
+    \begin{lstlisting}[style=c]
+        int main() {
+          int p1=nondet_int(), lk1; ...; int pn=nondet_int(), lkn;        
+          while(1) {
+            // reset locks
+            lk1=0; ...; lkn=0;
+            // lock phase
+            if (p1!=0) {lk1=1;} ...; if (pn!=0) {lkn=1;} 
+            // unlock phase
+            if (p1!=0) {if(lk1!=1) ERROR; lk1=0;}
+            ...
+            if (pn!=0) {if(lkn!=1) ERROR; lkn=0;}
+          }
+        }\end{lstlisting}
+    
+    \begin{tikzpicture}[
+        node distance=2.2cm,
+        >={Stealth[scale=1.2]},
+        baseline=(current bounding box.north),
+        every edge/.style={draw, ->},
+        phasenode/.style={draw, circle, minimum size=1.4cm},
+        ifnode/.style={draw, circle, minimum size=0.9cm},
+        startnode/.style={phasenode, fill=black!20},
+        errornode/.style={phasenode, fill=red!20},
+        font=\scriptsize
+    ]
+    
+    % --- Main Nodes and Error Node ---
+    \node[startnode] (start) {start};
+    \node[phasenode, below of=start] (reset) {Reset};
+    
+    % --- 'if' nodes for Acquire Phase ---
+    \node[ifnode, below of=reset, node distance=2.5cm] (acq1) {acq$_1$};
+    \node[below of=acq1, node distance=1.8cm] (acq_dots) {\vdots};
+    \node[ifnode, below of=acq_dots, node distance=1.8cm] (acqn) {acq$_n$};
+    
+    % --- 'if' nodes for Release Phase ---
+    \node[ifnode, below of=acqn, node distance=2.5cm] (rel1) {rel$_1$};
+    \node[below of=rel1, node distance=1.8cm] (rel_dots) {\vdots};
+    \node[ifnode, below of=rel_dots, node distance=1.8cm] (reln) {rel$_n$};
+    
+    % --- Error node, positioned to the RIGHT ---
+    \node[errornode, right of=rel1, node distance=5cm] (err) {err};
+
+    % Edges
+    \path
+        % Initialization
+        (start) edge node[right] {$p_1..p_n := \text{nondet}$} (reset)
+        (reset) edge node[right] {$lk_1..lk_n := 0$} (acq1)
+
+        % Acquire Chain with branching 'if' logic
+        % For acq1
+        (acq1) edge[bend left] node[right] {$[p_1 \ne 0]; lk_1{:=}1$} (acq_dots)
+        (acq1) edge[bend right] node[left] {$[p_1 = 0]$} (acq_dots)
+        % For acqn (Corrected with explicit branches)
+        (acq_dots) edge node[right] {} (acqn)
+        (acqn) edge[bend left] node[right] {$[p_n \ne 0]; lk_n{:=}1$} (rel1)
+        (acqn) edge[bend right] node[left] {$[p_n = 0]$} (rel1)
+        
+        % Release Chain (with errors)
+        (rel1) edge node[left, align=left] {
+            $[p_1=0] \lor$ \\
+            $([p_1 \ne 0 \land lk_1=1]; lk_1:=0)$
+        } (rel_dots)
+        (rel1) edge[bend right=30] node[above, pos=0.4] {$[p_1 \ne 0 \land lk_1 \ne 1]$} (err)
+        
+        (rel_dots) edge node[right] {} (reln)
+
+        (rel_dots) edge[bend right=30, dotted] node[above, sloped, pos=0.6] {$[p_i \ne 0 \land lk_i \ne 1]$} (err)
+
+        % Final release node transitions
+        (reln) edge[bend right=30] node[below, pos=0.4] {$[p_n \ne 0 \land lk_n \ne 1]$} (err)
+        
+        % Main loop back on the LEFT side
+        (reln) edge[bend left=80, looseness=1.2] 
+            node[left, pos=0.3, align=left] {
+                $[p_n=0] \lor$ \\
+                $([p_n \ne 0 \land lk_n=1]; lk_n:=0)$
+            } (reset);
+
+  \end{tikzpicture}
+\end{minipage}
+
+  \caption{A detailed CFA for the locking protocol with explicit branching and a single error state.}
+  \label{fig:YesKIndNoPred_final_corrected}
+\end{figure}

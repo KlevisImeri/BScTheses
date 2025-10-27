@@ -1,0 +1,66 @@
+\begin{figure}[H]
+  \centering
+  % This minipage now takes up the majority of the figure's width
+  \begin{minipage}[t]{0.55\textwidth} 
+    \centering
+    \begin{lstlisting}[style=c]
+        int main() { 
+          int n=nondet_uchar(), sn=0, i=1;
+          while (i<=n) {
+            sn = sn + 2;
+            i++;
+          }
+          assert(sn==n*2 || sn == 0);
+        }\end{lstlisting}
+    
+    % ROLLED CFA (ORIGINAL) -- WITH MORE SPACE
+    \begin{tikzpicture}[
+        node distance=2cm,
+        >={Stealth[scale=1.2]},
+        baseline=(current bounding box.north),
+        every edge/.style={draw, ->},
+        solidnode/.style={draw, circle, minimum size=1.0cm},
+        startnode/.style={solidnode, fill=black!20},
+        errornode/.style={solidnode, fill=red!20},
+        retnode/.style={solidnode, fill=green!20},
+        font=\scriptsize
+    ]
+    
+    % Nodes
+    \node[startnode] (l0) {$\text{start}$};
+    \node[solidnode, below of=l0, node distance=2.2cm] (l_loop) {$\ell_{\text{loop}}$};
+    \node[errornode, below right of=l_loop, node distance=2.8cm] (err) {$\text{err}$}; 
+    \node[retnode, below left of=l_loop, node distance=2.8cm] (ret) {$\text{ret}$}; 
+
+    % Edges
+    \path 
+       % Initialization
+       (l0) edge node[right, align=left] {%
+            $n := \text{nondet}$\\
+            $sn := 0$\\
+            $i := 1$
+        } (l_loop)
+        
+        % Loop entry/body
+        (l_loop) edge[loop below] node[below, align=left] {%
+            $[i \le n]$\\
+            $sn := sn + 2$ \\
+            $i := i + 1$
+        } (l_loop)
+    
+        % Loop exit and Assertion success
+        (l_loop) edge[bend right=25] node[below left, align=left] {%
+            $[i > n \land (sn=2n \lor sn=0)]$
+        } (ret)
+
+        % Loop exit and Assertion failure
+        (l_loop) edge[bend left=25] node[below right, align=left] {%
+            $[i > n \land \neg(sn=2n \lor sn=0)]$
+        } (err);
+
+    \end{tikzpicture}
+  \end{minipage}
+
+  \caption{A program and its CFA which CEGAR predicate abstraction can solve easily, while it is hard for (k)-induction.}
+  \label{YesPredNoKind}
+\end{figure}

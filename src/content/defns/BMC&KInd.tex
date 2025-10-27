@@ -38,34 +38,38 @@ For a conctrete example lets suppose we have a CFA, we are keeping
 track of concrete state (explict value stes for all varibles and the location).
 So our transtion system is jutst 
 $M=(S, I, T) \text{ where } S = L \times \{ s \mid s : V \to D_v \cup \{ \top_{dv}, \perp_{dv} \} \}, \ I = \{ (l_{\text{start}}, s_{\text{init}}) \mid s_{\text{init}}(v) = \top_{dv} \}, \ T = \{ ((l, s), (l', s')) \in S \times S \mid \exists (l ,op, l') \in E_{CFA} \land s' \neq \perp \}$
-we chose a bound of $k=5$ to unroll CFA. The frist 
+we chose a bound of $k=3$ to unroll CFA. The frist 
 transtion will be taken by the \texttt{uchar i=1} so we ill have 2 transtions 
-left to unrol the loop and one to exit and one to dicide the assert. 
+left to unrol the loop. 
 Figure \ref{CFAUnroll} shows the CFA left and the CFA 
 after being unrolled. The property we want to check is 
 $P(S = (l, s)) = (\text{loc} \neq \text{err})$.
 The transtion relatoin si defined in such a way that the transtions which 
-$\perp$ make the stae the botom state are removed. This just tell that 
+$\perp$ make the stae the botom state are removed. For example all the 
+transtion from $l_1$ to $l_2$ where the assumtion is $i\neq0$ is not met.
+This just tell that 
 the transtion relation check if i satisfies the asssumtions if no 
 then doest include tha transtoin in the relations.
 The BMC query is: 
 
 \begin{align*}
 \mathbf{\Phi}_4 = &
-\underbrace{(\text{loc}_1 = \ell_1 \land i_1 = 1)}_{\mathbf{I}(s_1)} \\
+\underbrace{(\text{loc}_1 := \ell_1 \land i_1 := 1)}_{\mathbf{I}(s_1)} \\
 \land &
-\underbrace{(\text{loc}_2 = \ell_1 \land i_2 = i_1 + 1)}_{\mathbf{T}(s_1, s_2) \text{ (Loop 1)}} \land
-\underbrace{(\text{loc}_3 = \ell_1 \land i_3 = i_2 + 1)}_{\mathbf{T}(s_2, s_3) \text{ (Loop 2)}} \\
+\underbrace{
+  \overbrace{(\text{loc}_1 = \ell_1 \land i_1 \neq 0)}^{\text{Assumption}} \land 
+  \overbrace{(\text{loc}_2 := \ell_1 \land i_2 := i_1 + 1)}^{\text{Assignment}}
+}_{\mathbf{T}(s_1, s_2) \text{ (Loop 1)}} \\
 \land &
-\underbrace{(\text{loc}_4 = \ell_2 \land i_4 = i_3)}_{\mathbf{T}(s_3, s_4) \text{ (Loop Exit)}} \land
-\underbrace{ (\text{loc}_5 = \text{ret} \land i_5 = i_4)}_{\mathbf{T}(s_4, s_5) \text{ (Assertion)}} \\
+\underbrace{
+  (\text{loc}_2 = \ell_1 \land i_2 \neq 0) \land 
+  (\text{loc}_3 := \ell_1 \land i_3 := i_2 + 1)
+}_{\mathbf{T}(s_2, s_3) \text{ (Loop 2)}} \\
 \land &
 \Big(
   \underbrace{(\text{loc}_1 = \text{err})}_{\overline{\mathbf{P}(s_1)}} \lor
   \underbrace{(\text{loc}_2 = \text{err})}_{\overline{\mathbf{P}(s_2)}} \lor
-  \underbrace{(\text{loc}_3 = \text{err})}_{\overline{\mathbf{P}(s_3)}} \lor
-  \underbrace{(\text{loc}_4 = \text{err})}_{\overline{\mathbf{P}(s_4)}} \lor
-  \underbrace{(\text{loc}_5 = \text{err})}_{\overline{\mathbf{P}(s_5)}}
+  \underbrace{(\text{loc}_3 = \text{err})}_{\overline{\mathbf{P}(s_3)}}
 \Big)
 \end{align*}
 
@@ -107,24 +111,59 @@ The intuition behind K-Induction is that the bigger the bound (the more you unro
 the more context ans a stronger set of assumtions (the hypothesis) so proving 
 the inductoin step becomes easier.
 
-For the example in fig \ref{CFAUnroll} the Inductive Step query woud be:
+For the example in fig \ref{CFAUnroll} the Inductive Step (excluding all statement 
+that evalute to flase exept the one with $loc_c = err$)query woud be:
 
 \begin{align*}
 \mathbf{\Psi}_4 = & 
     \left. 
     \begin{aligned}
-        & \underbrace{(\text{loc}_1 \neq \text{err})}_{\mathbf{P}(s_1)} \\
-        \land & \underbrace{(\text{loc}_2 = \ell_1 \land i_2 = i_1 + 1)}_{\mathbf{T}(s_1, s_2)} \land \underbrace{(\text{loc}_2 \neq \text{err})}_{\mathbf{P}(s_2)} \\
-        \land & \underbrace{(\text{loc}_3 = \ell_1 \land i_3 = i_2 + 1)}_{\mathbf{T}(s_2, s_3)} \land \underbrace{(\text{loc}_3 \neq \text{err})}_{\mathbf{P}(s_3)} \\
-        \land & \underbrace{(\text{loc}_4 = \ell_1 \land i_4 = i_3 + 1)}_{\mathbf{T}(s_3, s_4)} \land \underbrace{(\text{loc}_4 \neq \text{err})}_{\mathbf{P}(s_4)} 
+        & \underbrace{(\text{loc}_1 \neq \ell_\text{err})}_{\mathbf{P}(s_1)} \\
+        \land & \underbrace{
+                \begin{pmatrix}
+                    (\text{loc}_1=\ell_{\text{reset}} \land \text{loc}_2:=\ell_{\text{acq},1} \land lk_{1..n,2}:=0)
+                \end{pmatrix}
+               }_{\mathbf{T}(s_1, s_2)} \land \underbrace{(\text{loc}_2 \neq \ell_\text{err})}_{\mathbf{P}(s_2)} \\
+        \land & \underbrace{
+                \begin{pmatrix}
+                    (\text{loc}_2=\ell_{\text{acq},1} \land p_{1,2}\ne 0 \land \text{loc}_3:=\ell_{\text{acq},2} \land lk_{1,3}:=1) \lor \\
+                    (\text{loc}_2=\ell_{\text{acq},1} \land p_{1,2}= 0 \land \text{loc}_3:=\ell_{\text{acq},2})
+                \end{pmatrix}
+               }_{\mathbf{T}(s_2, s_3)} \land \underbrace{(\text{loc}_3 \neq \ell_\text{err})}_{\mathbf{P}(s_3)} \\
+        \land & \underbrace{
+                \begin{pmatrix}
+                    % Represents the rest of the acquire phase...
+                    (\text{loc}_3=\ell_{\text{acq},2} \land \dots \land \text{loc}_4:=\ell_{\text{rel},1}) 
+                \end{pmatrix}
+               }_{\mathbf{T}(s_3, s_4)} \land \underbrace{(\text{loc}_4 \neq \ell_\text{err})}_{\mathbf{P}(s_4)} 
     \end{aligned} 
-    \right \} && \text{Part 1: The Hypothesis} \\
-    & \land \underbrace{(\text{loc}_5 = \ell_1 \land i_5 = i_4 + 1)}_{\mathbf{T}(s_4, s_5)} \bigg\} \text{Part 2: The Next Step} \\
-    & \land \underbrace{(\text{loc}_5 = \text{err})}_{\overline{\mathbf{P}(s_5)}} \bigg\} \text{Part 3: The Contradiction}
+    \right \}\text{Part 1: The Hypothesis} \\
+%
+    & \land \underbrace{
+    \begin{pmatrix}
+        (\text{loc}_4=\ell_{\text{rel},1} \land p_{1,4}=0 \land \text{loc}_5 := \ell_{\text{rel},2}) \lor \\
+        (\text{loc}_4=\ell_{\text{rel},1} \land p_{1,4}\ne 0 \land lk_{1,4}=1 \land \text{loc}_5 := \ell_{\text{rel},2} \land lk_{1,5}:=0) \lor \\
+        \overbrace{
+          (\text{loc}_4 = \ell_{\text{rel},1} \land p_{1,4} \ne 0 \land lk_{1,4} \ne 1 \land \text{loc}_5 := \ell_{\text{err}})
+        }^{\text{This path is logically impossible}}
+    \end{pmatrix}
+    }_{\mathbf{T}(s_4, s_5)} \bigg\} \text{Part 2: The Next Step} \\
+%
+    & \land \underbrace{(\text{loc}_{5} = \ell_\text{err})}_{\overline{\mathbf{P}(s_5)}} \bigg\} \text{Part 3: The Contradiction}
 \end{align*}
 
-
-
+In the k-induction step, the initial state formula $I(s_1)$ is omitted.
+Consequently, we cannot make any assumptions about the starting values of the
+state variables, such as $i_1$.
+It can be seen here that by not including the initial state $I(s_1)$, we are
+searching not for properties of specific paths, but for general properties of
+the system's transitions. We are looking for invariants. The query
+$\mathbf{\Psi}_4$ above is unsatisfiable because all clauses that lead to a
+state $\text{loc}_i = \text{err}$ require a condition of the form $(i_{i-1} = 0
+\land i_{i-1} \geq 10)$. This conjunction is a logical contradiction. Since the
+final part of the query asserts that $\text{loc}_5 = \text{err}$, which is only
+possible via a transition that contains this contradiction, the entire formula
+cannot be satisfied.
 
 
 

@@ -1,0 +1,28 @@
+---
+config:
+  layout: elk
+---
+flowchart LR
+  subgraph subGraph2["Portfolio 3"]
+    ExpState3("Explicit-State")
+    Input3("Input 3")
+    PredCart3("Predicate Abstraction")
+    KInd3("K-Induction")
+  end
+  subgraph subGraph1["Portfolio 2"]
+    ExpState2("Explicit-State")
+    Input2("Input 2")
+    PredCart2("Predicate Abstraction")
+  end
+  subgraph subGraph0["Portfolio 1"]
+    PredCart1("Predicate Abstraction")
+    Input1("Input 1")
+    KInd1("K-Induction")
+  end
+    Input1 --> PredCart1
+    PredCart1 -- any --> KInd1
+    Input2 --> ExpState2
+    ExpState2 -- any --> PredCart2
+    Input3 --> ExpState3
+    ExpState3 -- any --> PredCart3
+    PredCart3 -- any --> KInd3

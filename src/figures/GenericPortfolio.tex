@@ -1,0 +1,94 @@
+\begin{figure}[h]
+\centering
+\begin{minipage}[t]{0.45\textwidth}
+\centering
+\begin{tikzpicture}[
+    node distance=1.0cm, 
+    auto,
+    block/.style={rectangle, draw, fill=blue!20, text width=4em, text centered, rounded corners, minimum height=3em}, 
+    line/.style={draw, dotted, -Stealth, shorten >=1pt}, 
+    solidline/.style={draw, -latex},
+    condition/.style={midway, fill=white, inner sep=1pt, font=\tiny},
+    alg/.style={rectangle, draw, fill=green!20, text width=4em, text centered, minimum height=3em} 
+]
+\begin{scope}[scale=0.85, transform shape] 
+    \node[block] (input_new) {Input}; 
+    \node[block, below=of input_new] (batch0) {Batch 0}; 
+    
+    \node[block, below left=of batch0, xshift=-1cm, yshift=-0.3cm] (batch1) {Batch 1};
+    \node[block, below=of batch0, yshift=-0.3cm] (batch2) {Batch 2};
+    \node[block, below right=of batch0, xshift=1cm, yshift=-0.3cm] (batchdots) {Batch n};
+
+    \path (input_new) edge[solidline] (batch0);
+
+    \path (batch0) edge[solidline] node[condition, above] {Condition 1} (batch1)
+                  edge[solidline] node[condition, above] {Condition 2} (batch2)
+                  edge[solidline] node[condition,above] {Condition n} (batchdots);
+
+    \coordinate (start1) at (batch1.south);
+    \coordinate (start2) at (batch2.south);
+    \coordinate (startdots) at (batchdots.south);
+
+    \path (start1) edge[line] ++(-0.5, -1.4) 
+                   edge[line] ++(0, -1.4)                    
+                   edge[line] ++(0.5, -1.4);                                                
+    
+    \path (start2) edge[line] ++(-0.5, -1.4)
+                   edge[line] ++(0, -1.4)
+                   edge[line] ++(0.5, -1.4);
+
+    \path (startdots) edge[line] ++(-0.5, -1.4)
+                      edge[line] ++(0, -1.4)
+                      edge[line] ++(0.5, -1.4);
+\end{scope}
+
+\end{tikzpicture}
+\end{minipage}%
+\hfill%
+\begin{minipage}[t]{0.45\textwidth}
+\centering
+\begin{tikzpicture}[
+    node distance=1.0cm, 
+    auto,
+    block/.style={rectangle, draw, fill=blue!20, text width=4em, text centered, rounded corners, minimum height=3em}, 
+    line/.style={draw, dotted, -Stealth, shorten >=1pt}, 
+    solidline/.style={draw, -latex},
+    condition/.style={midway, fill=white, inner sep=1pt, font=\tiny},
+    alg/.style={rectangle, draw, fill=green!20, text width=5em, text centered, minimum height=3em, rounded corners}
+]
+
+\begin{scope}[scale=0.85, transform shape]
+    
+    \node[rectangle, draw, dashed, fill=blue!20, minimum width=8.5cm, minimum height=7cm, rounded corners] (batch_container) at (0, -2) {};
+    \node at (-3, 1) [font=\large] {\textbf{Batch X}};
+
+\node (input_data) at (0, 2.5) {Input Data}; 
+\node (output_data) at (0, -7.0) {Output Data}; 
+
+\coordinate (input_split) at (0, 0); 
+\coordinate (output_merge) at (0, -4.0); 
+
+\draw[->, solidline] (input_data) -- (input_split);
+
+\node[alg] (alg1) at (-3, -2.0) {Algorithm 1}; 
+\node[alg] (alg2) at (0, -2.0) {Algorithm 2}; 
+\node at (1.7, -2.0) {\dots}; 
+\node[alg] (algn) at (3, -2.0) {Algorithm N}; 
+
+\draw[->, solidline] (input_split) -- (alg1.north);
+\draw[->, solidline] (input_split) -- (alg2.north);
+\draw[->, solidline] (input_split) -- (algn.north);
+
+\draw[->, solidline] (alg1.south) -- (output_merge);
+\draw[->, solidline] (alg2.south) -- (output_merge);
+\draw[->, solidline] (algn.south) -- (output_merge);
+
+\draw[->, solidline] (output_merge) -- (output_data);
+\end{scope}
+
+\end{tikzpicture}
+\end{minipage}
+
+\caption{A generic portfolio structure (left) and the internal structure of a generic batch (right).}
+\label{GenericPortfolio}
+\end{figure}

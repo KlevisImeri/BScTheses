@@ -1,23 +1,48 @@
-\section{Portfolios}
-
+\section{Portfolios} \ref{Portfolio&Cooperation}
 No single algorithm is the best for verifying programs, as each possesses its
 own strengths and weaknesses.
-As a result, to exploit these straings we combines differnt algorihtms. 
-The combination of these algorithms is called a portfolio. 
-The way portfolios are build.
-% draw expmales and grapths.
-%
-%
-%
-%
-% - Sequencial
-% - Cooperative
+As a result, to exploit these straings we combines differnt algorihtms into
+Portfolios. Portfolio is a black box model that means that an algorihtm should 
+not know about the other algorihtm for it to run. In other words we are just 
+choosing algorhtms and either putting them in parall or sequencial.
+Another part in portfoiliop is given where the batch fails it can 
+chose which other the next batch should run. For example if you 
+have state exlocion in epxlisite state maybe its a good idea to try 
+predicate abstracion or if you have some solver error myabe is 
+good to try KInd.
+You can run several algorithms in parallel batches and then run the baches sequencial.
+Figure \ref{GeneralPortfolio} shows a picture of a generick protfolio.
+\input{figures/GenericPortfolio.tex}
+In this repoert we will only contain sequencial portfolios. 
+Figrue \ref{ConcretePortfolios} shows a concreate only sequencial portfolio where 
+the next portfolio is chosen if anything bad habbend. In other workd 
+if you can any exptions you will chose that portfolio.
 
+\myfig
+{1.0\linewidth}
+{figures/ConcretePortfolios.pdf}
+{Three concrete portfolios are shown, each containing one
+algorithm. Portfolio 1 is Predicate Abstraction to Explicit-State
+$K$-Induction, and the first portfolio is a combination of
+explicit-state state predication abstraction and $K$-induction.}
+{ConcretePortfolios}
+
+%
+% \myfig
+% {1.0\linewidth}
+% {figures/ConcretePortfolio.pdf}
+% {Schema of a Counterexample-Guided Abstraction Refinement (CEGAR) algorithm using ARG}
+% {CEGARSchema}
+%
+
+A portfolio stops 
 
 
 Figure \ref{YesPredNoKInd} presents an example
 program where CEGAR predicate abstraction performs extremely well, while
 $k$-induction is unsuccessful.
+
+\input{figures/YesPredNoKInd.tex}
 
 In this program, if $n$ is positive, the loop calculates the sum by repeatedly
 adding 2 exactly $n$ times, such that $sn=2n$. If $n$ is negative, $sn$ remains
@@ -78,7 +103,6 @@ for all paths of length $k$, regardless of the initial state. In other words,
 the transition relation alone does not guarantee the required invariant
 $sn=2n$.
 
-\input{figures/YesPredNoKInd.tex}
 
 
 It can also be the oposite where the CEGAR predicate abstracion fails while 
@@ -86,26 +110,23 @@ k-induciont sussceeds to verify the program.
 
 \input{figures/YesKIndNoPred.tex}
 
-% Above is a program "emulation" many locks in parallel.
-% The program frist locsk the locsk. And then relases them 
-% int the other phaze.
-% The nondet p_i value tells if loc_i woudl be locked. 
-% Predicate abstraction will find counterexmaples to the errors. 
-% During these paths it will pass the p_i != 0 and 
-% lk_i != 1 branching. The Erros are not real errros so the 
-% refiner will give spurious answer and the precions will 
-% be updated to include p_i=0 (p_i is firat becase is closer 
-% to the start of the conterexample) and later l_i=0;
-% After the abstractoin has found all these suprious conter examples.
-% The precision woudl look lik this:
-% $$\Pi = $$
-% With this precions predicate abstraction would not find  a
-% spuiros conterexample so the absttraciton will try to 
-% prove that the program is safe by exploriung the 
-% nessasy state space. This is a probelm for predicate abstrtacion 
-% because p_i is nondetermintisc and the preciosn ise for each p_i 
-% p_i == 0 or p_i !== 0. This imples that we ahve to check the 
-% permutation of n varibles. that is 2^n which is explonencial.
+Above is a program emulating many locks in parallel. The program first locks
+the locks and then releases them in the other phase. The nondeterministic value
+$p_i$ indicates whether $\text{loc}_i$ would be locked. Predicate abstraction
+will find counterexamples to the errors. During these paths, it will pass the
+$p_i \neq 0$ and $lk_i \neq 1$ branching. Since the errors are not real errors,
+the refiner will yield a spurious answer, and the precision will be updated to
+include $p_i = 0$ (as $p_i$ is encountered first near the start of the
+counterexample) and later $l_i = 0$. After the abstraction has found all these
+spurious counterexamples, the precision would look like this:
+$$\Pi = \{lk_1=1, p_1=0, lk_2=1, p_2=0, \dots , lk_n=1, p_n=0\}$$
+With this precision, predicate abstraction would not find a spurious
+counterexample, so the abstraction will try to prove that the program is safe
+by exploring the necessary state space. This is a problem for predicate
+abstraction because $p_i$ is nondeterministic, and the precision used for each
+$p_i$ is either $p_i = 0$ or $p_i \neq 0$. This implies that we have to check
+the permutations of $n$ variables, which is $2^n$, resulting in an exponential
+complexity.
 
 In the other hand K-Indcution exels in verifiing the program 
 becuase all locks are set to zero in teh beginning of every 
@@ -143,8 +164,10 @@ with empheses beingina realease node of the lock.
 \land & \underbrace{\left(\text{loc}_{k+1} = \ell_{\text{err}}\right)}_{\mathclap{\overline{\mathbf{P}(s_{k+1})}}}
 \end{align*}
 
-No matter hwo SMT solver tires to assing to varibles p 
-it would not be able to satify the query becuse the p_j_k !=0 and lk_j!=1 
-is nto possible so the clause with l_err in them avaluate to false.
+No matter how the SMT solver tries to assign values to the variables
+$p$, it will not be able to satisfy the query because the condition
+$p_{j,k} \neq 0$ and $l_{k,j} \neq 1$ cannot both be true
+simultaneously, which causes the expressions containing $l_{\text{err}}$ to
+evaluate to false.
 
 

@@ -1,0 +1,66 @@
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{\textwidth} 
+    \centering
+    \begin{lstlisting}[style=c]
+int main() {
+    int a = 2, b = 2;
+    for(a = 0; a < 2; ++a) {
+        for(b = 0; b < 2; ++b) {
+
+        }
+    }
+    assert(a == 2 && b == 2);
+}\end{lstlisting}
+
+\end{minipage}
+    
+    \begin{tikzpicture}[
+        node distance=2.5cm,
+        >={Stealth[scale=1.2]},
+        baseline=(current bounding box.north),
+        every edge/.style={draw, ->},
+        solidnode/.style={draw, circle, minimum size=1.0cm},
+        startnode/.style={solidnode, fill=black!20},
+        errornode/.style={solidnode, fill=red!20},
+        retnode/.style={solidnode, fill=green!20},
+        font=\scriptsize
+    ]
+
+    
+    % --- Main Nodes ---
+    \node[startnode] (start) {start};
+    \node[solidnode, below of=start] (loop_a) {$l_1$};
+    \node[solidnode, below of=loop_a] (loop_b) {$l_2$};
+    \node[solidnode, right of=loop_a, node distance=4cm] (exit_cond) {$l_3$};
+
+    
+    % --- Assert and Return Nodes ---
+    \node[errornode, below of=exit_cond, node distance=2cm] (err) {err};
+    \node[retnode, above of=exit_cond, node distance=2cm] (ret) {ret};
+
+    % Edges
+    \path
+        % Initialization
+        (start) edge node[right, align=left] {$a,b:=2$;\\$a:=0$} (loop_a)
+
+        % Loop entry chains
+        (loop_a) edge node[right] {$[a<2]; b:=0$} (loop_b)
+        
+        % Innermost loop (b)
+        (loop_b) edge[loop below] node[below] {$[b<2]; b:=b+1$} (loop_b)
+
+        % Loop exit chains (unwinding the nesting)
+        (loop_b) edge[bend left=70] node[left] {$[b \ge 2]; a:=a+1$} (loop_a)
+        
+        % Final exit to assertion check node
+        (loop_a) edge node[above] {$[a \ge 2]$} (exit_cond)
+        
+        % Branch to error or return
+        (exit_cond) edge node[right] {$[a = 2 \land b = 2]$} (ret)
+        (exit_cond) edge node[right] {$[\neg(a = 2 \land b = 2)]$} (err);
+
+  \end{tikzpicture}
+  \caption{A CFA for the nested loop program with an explicit exit node before branching to the final assertion state.}
+  \label{NoPredNoKind_Modified}
+\end{figure}

@@ -1,0 +1,37 @@
+digraph arg {
+label="";
+node_1 [label="init\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_7 [label="__loc_48 a < 6\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_25 [label="__loc_65 a < 6 $\land$ b < 6 $\land$ b $\le$ 0\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_26 [label="__loc_48 false\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+node_27 [label="__loc_65 a < 6 $\land$ b < 6 $\land$ b $\le$ 1\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_28 [label="__loc_48 false\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+node_29 [label="__loc_65 a < 6 $\land$ b < 6\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_31 [label="__loc_65 a < 6\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_33 [label="__loc_65 a < 6\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+node_32 [label="__loc_48 b ≥ 6\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_34 [label="__loc_92 a ≥ 6 $\land$ b ≥ 6\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_37 [label="final a ≥ 6 $\land$ b ≥ 6\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+node_36 [label="error a ≥ 6 $\land$ b ≥ 6\l",peripheries=2,style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_35 [label="__loc_65 a < 6 $\land$ b $\le$ 0\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+node_30 [label="__loc_48 false\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+node_8 [label="__loc_92 false\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+node_1 -> node_7 [label="a := 6; b := 6; a := 0\l",color="#FF0000",style=solid,fontname="Helvetica"];
+node_7 -> node_25 [label="assume a < 6; b := 0\l",color="#FF0000",style=solid,fontname="Helvetica"];
+node_7 -> node_8 [label="assume a ≥ 6\l",color="#000000",style=solid,fontname="Helvetica"];
+node_25 -> node_26 [label="assume b ≥ 6; a := a + 1\l",color="#000000",style=solid,fontname="Helvetica"];
+node_25 -> node_27 [label="assume b < 6; b := b + 1\l",color="#FF0000",style=solid,fontname="Helvetica"];
+node_26 -> node_7 [label="\n",color="#000000",style=dashed,weight="0"];
+node_27 -> node_28 [label="assume b ≥ 6; a := a + 1\l",color="#000000",style=solid,fontname="Helvetica"];
+node_27 -> node_29 [label="assume b < 6; b := b + 1\l",color="#FF0000",style=solid,fontname="Helvetica"];
+node_28 -> node_7 [label="\n",color="#000000",style=dashed,weight="0"];
+node_29 -> node_31 [label="assume b < 6; b := b + 1\l",color="#FF0000",style=solid,fontname="Helvetica"];
+node_29 -> node_30 [label="assume b ≥ 6; a := a + 1\l",color="#000000",style=solid,fontname="Helvetica"];
+node_31 -> node_33 [label="assume b < 6; b := b + 1\l",color="#000000",style=solid,fontname="Helvetica"];
+node_31 -> node_32 [label="assume b ≥ 6; a := a + 1\l",color="#FF0000",style=solid,fontname="Helvetica"];
+node_32 -> node_34 [label="assume a ≥ 6\l",color="#FF0000",style=solid,fontname="Helvetica"];
+node_32 -> node_35 [label="assume a < 6; b := 0\l",color="#000000",style=solid,fontname="Helvetica"];
+node_34 -> node_37 [label="assume a = 6 $\land$ b = 6; main_ret := 1\l",color="#000000",style=solid,fontname="Helvetica"];
+node_34 -> node_36 [label="assume a ≠ 6 $\lor$ b ≠ 6\l",color="#FF0000",style=solid,fontname="Helvetica"];
+node_30 -> node_7 [label="\n",color="#000000",style=dashed,weight="0"];
+}

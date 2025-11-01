@@ -8,6 +8,21 @@ For the latex text above:
 - done use any subsections or chapetrs or document headline they are already made
 ```
 
+```ai 
+Simplify the Graphviz file in this way:
+- remove the initstate where initialized = false completeley
+- Remove `{0=XcfaProcessState{main_init {init} initialized=false}} {PtrState(innerState=(PredState), nextCnt=0), mutex={0=0}}` — only keep the innermost state.
+  - Example: here it is `init`.
+- For the other states, just keep the state that has the variables and set the location l1 l2 ...
+  - Example (l1, a>5 ∧  a<5)
+- Don’t change any of the styles.
+- Please use infix notation.
+- Remove the `main::` in the variables.
+- Correct spelling errors.
+- please for and use the ∧  for or use ∨  for implication use ⟹ and so on
+- use Hevetica font
+```
+
 \begin{figure}[htbp]
   \centering
   \begin{minipage}[t]{0.35\textwidth}

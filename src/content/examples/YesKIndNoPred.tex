@@ -1,0 +1,65 @@
+It can also be the oposite where the CEGAR predicate abstracion fails while 
+k-induciont sussceeds to verify the program.
+
+\input{figures/YesKIndNoPred.tex}
+
+Above is a program emulating many locks in parallel. The program first locks
+the locks and then releases them in the other phase. The nondeterministic value
+$p_i$ indicates whether $\text{loc}_i$ would be locked. Predicate abstraction
+will find counterexamples to the errors. During these paths, it will pass the
+$p_i \neq 0$ and $lk_i \neq 1$ branching. Since the errors are not real errors,
+the refiner will yield a spurious answer, and the precision will be updated to
+include $p_i = 0$ (as $p_i$ is encountered first near the start of the
+counterexample) and later $l_i = 0$. After the abstraction has found all these
+spurious counterexamples, the precision would look like this:
+$$\Pi = \{lk_1=1, p_1=0, lk_2=1, p_2=0, \dots , lk_n=1, p_n=0\}$$
+With this precision, predicate abstraction would not find a spurious
+counterexample, so the abstraction will try to prove that the program is safe
+by exploring the necessary state space. This is a problem for predicate
+abstraction because $p_i$ is nondeterministic, and the precision used for each
+$p_i$ is either $p_i = 0$ or $p_i \neq 0$. This implies that we have to check
+the permutations of $n$ variables, which is $2^n$, resulting in an exponential
+complexity.
+
+In the other hand K-Indcution exels in verifiing the program 
+becuase all locks are set to zero in teh beginning of every 
+loop which is a big help loop invariant for the k-induction.
+All the locks are independed from each other so the clases 
+in the SMT induciotn step query are indepenetn ans easy 
+exploitable by the SMT solver.
+Below the smt induciton step query is shown  
+with empheses beingina realease node of the lock. 
+
+
+\begin{align*}
+\mathbf{\Psi}_k = & 
+\underbrace{\left(\text{loc}_1 \neq \ell_{\text{err}}\right)}_{\mathclap{\mathbf{P}(s_1)}} 
+\land \mathbf{T}(s_1, s_2) \land \dots \land \mathbf{T}(s_{k-1}, s_k) \land 
+\underbrace{\left(\text{loc}_k \neq \ell_{\text{err}}\right)}_{\mathclap{\mathbf{P}(s_k)}} \\[1.5em]
+%
+\land & \underbrace{
+  \left(
+      \begin{array}{@{}l@{}}
+      \dots \\
+      % UNLOCK PHASE for process j - where an error can happen
+      % Case 1: Process j is inactive
+      \lor\ (\text{loc}_k=\ell_{\text{rel},j} \land p_{j,k} = 0 \land \text{loc}_{k+1} := \ell_{\text{rel},j+1}) \\[0.8em]
+      % Case 2: Process j is active and lock is held
+      \lor\ (\text{loc}_k=\ell_{\text{rel},j} \land p_{j,k} \ne 0 \land lk_{j,k} = 1 \land \text{loc}_{k+1} := \ell_{\text{rel},j+1}) \\[0.8em]
+      % Case 3: Process j is active and lock is NOT held -> ERROR for lock j
+      \lor\ 
+      \underbrace{(\text{loc}_k=\ell_{\text{rel},j} \land p_{j,k} \ne 0 \land lk_{j,k} \ne 1 \land \text{loc}_{k+1} := \ell_{\text{err}})}_{\text{evaluates to false}} \\[0.8em]
+      \dots
+      \end{array}
+      \right)
+}_{\mathclap{\mathbf{T}(s_k, s_{k+1})}} \\[1.5em]
+%
+\land & \underbrace{\left(\text{loc}_{k+1} = \ell_{\text{err}}\right)}_{\mathclap{\overline{\mathbf{P}(s_{k+1})}}}
+\end{align*}
+
+No matter how the SMT solver tries to assign values to the variables
+$p$, it will not be able to satisfy the query because the condition
+$p_{j,k} \neq 0$ and $l_{k,j} \neq 1$ cannot both be true
+simultaneously, which causes the expressions containing $l_{\text{err}}$ to
+evaluate to false.
+

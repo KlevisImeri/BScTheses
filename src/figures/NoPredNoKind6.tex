@@ -1,0 +1,71 @@
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{\textwidth} 
+    \centering
+    \begin{lstlisting}[style=c]
+int main() {
+    int a = 6, b = 6, c = 6, d = 6;
+    for(a = 0; a < 6; ++a) {
+        for(b = 0; b < 6; ++b) {
+            for(c = 0; c < 6; ++c) {
+                for(d = 0; d < 6; ++d) {
+
+                }
+            }
+        }
+    }
+    assert(a == 6 && b == 6 && c == 6 && d == 6);
+}\end{lstlisting}
+
+\end{minipage}
+    
+    \begin{tikzpicture}[
+        node distance=2cm,
+        >={Stealth[scale=1.2]},
+        baseline=(current bounding box.north),
+        every edge/.style={draw, ->},
+        solidnode/.style={draw, circle, minimum size=1.0cm},
+        startnode/.style={solidnode, fill=black!20},
+        errornode/.style={solidnode, fill=red!20},
+        retnode/.style={solidnode, fill=green!20},
+        font=\scriptsize
+    ]
+
+    
+    % --- Main Nodes ---
+    \node[startnode] (start) {start};
+    \node[solidnode, below of=start] (loop_a) {$l_1$};
+    \node[solidnode, below of=loop_a] (loop_b) {$l_2$};
+    \node[solidnode, below of=loop_b] (loop_c) {$l_3$};
+    \node[solidnode, below of=loop_c] (loop_d) {$l_4$};
+    
+    % --- Assert Node ---
+    \node[errornode, right of=loop_a, node distance=7cm] (err) {err};
+    \node[retnode, left of=loop_a, node distance=7cm] (ret) {ret};
+
+    % Edges
+    \path
+        % Initialization
+        (start) edge node[right, align=left] {$a,b,c,d:=6$;\\$a:=0$} (loop_a)
+
+        % Loop entry chains
+        (loop_a) edge node[right] {$[a<6]; b:=0$} (loop_b)
+        (loop_b) edge node[right] {$[b<6]; c:=0$} (loop_c)
+        (loop_c) edge node[right] {$[c<6]; d:=0$} (loop_d)
+        
+        % Innermost loop (d)
+        (loop_d) edge[loop below] node[below] {$[d<6]; d:=d+1$} (loop_d)
+
+        % Loop exit chains (unwinding the nesting)
+        (loop_d) edge[bend left=50] node[left] {$[d \ge 6]; c:=c+1$} (loop_c)
+        (loop_c) edge[bend left=60] node[left] {$[c \ge 6]; b:=b+1$} (loop_b)
+        (loop_b) edge[bend left=70] node[left] {$[b \ge 6]; a:=a+1$} (loop_a)
+        
+        % Final exit to assertion
+        (loop_a) edge node[above] {$[a \ge 6 \land a = 6 \land b = 6 \land c = 6 \land d = 6]$} (ret)
+        (loop_a) edge node[above] {$[a \ge 6 \land \neg(a = 6 \land b = 6 \land c = 6 \land d = 6)]$} (err);
+
+  \end{tikzpicture}
+  \caption{A CFA for the nested loop program leading to a final assertion state.}
+  \label{NoPredNoKind6}
+\end{figure}

@@ -1,0 +1,61 @@
+\begin{figure}[h]
+  \centering
+  \begin{minipage}[t]{0.45\textwidth}
+    \centering
+    \begin{tikzpicture}[
+        node distance=1.0cm,
+        >={Stealth[scale=1.2]},
+        every edge/.style={draw, ->},
+        solidnode/.style={draw, circle, minimum size=0.9cm},
+        font=\scriptsize
+    ]
+    
+    \node[solidnode] (lprev1) {$l_{prev_1}$};
+    \node[solidnode, right=of lprev1] (lprev2) {$l_{prev_2}$};
+    \node[right=of lprev2, node distance=0.7cm] (dots) {...};
+    \node[solidnode, right=of dots, node distance=0.7cm] (lprevn) {$l_{prev_n}$};
+    
+    \node[solidnode, below=1.8cm of $(lprev2)!0.5!(dots)$] (l) {$l$};
+    \node[below=of l, node distance=1.0cm] (lend) {};
+    
+    \path
+    (lprev1) edge node[right] {op} (l)
+    (lprev2) edge node[right] {op} (l)
+    (lprevn) edge node[right] {op} (l)
+    (l) edge node[right] {op} (lend);
+    
+    \end{tikzpicture}
+  \end{minipage}%
+  \hspace{0.7cm}%
+  \begin{minipage}[t]{0.45\textwidth}
+    \centering
+    \begin{tikzpicture}[
+        node distance=1.0cm,
+        >={Stealth[scale=1.2]},
+        every edge/.style={draw, ->},
+        solidnode/.style={draw, circle, minimum size=0.9cm},
+        purplenode/.style={solidnode, fill=purple!20},
+        font=\scriptsize
+    ]
+    
+    \node[solidnode] (lprev1) {$l_{prev_1}$};
+    \node[solidnode, right=of lprev1] (lprev2) {$l_{prev_2}$};
+    \node[right=of lprev2, node distance=0.7cm] (dots) {...};
+    \node[solidnode, right=of dots, node distance=0.7cm] (lprevn) {$l_{prev_n}$};
+    
+    \node[purplenode, below=1.8cm of $(lprev2)!0.5!(dots)$] (lpartial) {$l_{partial}$};
+    \node[solidnode, below=of lpartial, node distance=1.0cm] (l) {$l$};
+    \node[below=of l, node distance=1.0cm] (lend) {};
+    
+    \path
+    (lprev1) edge node[right] {op} (lpartial)
+    (lprev2) edge node[right] {op} (lpartial)
+    (lprevn) edge node[right] {op} (lpartial)
+    (lpartial) edge node[right] {$[\mathcal{I}_l]$} (l)
+    (l) edge node[right] {op} (lend);
+    
+    \end{tikzpicture}
+  \end{minipage}
+  \caption{Left the XCFA of the program. Right the XCFA after partial results were injected.}
+  \label{Partial Result Injection}
+\end{figure}

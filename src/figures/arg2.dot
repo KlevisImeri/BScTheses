@@ -1,0 +1,27 @@
+digraph arg {
+label="";
+node_1 [label="init\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_7 [label="__loc_48 a < 6\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_8 [label="__loc_92 false\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+node_16 [label="__loc_65 a < 6 ∧ b < 6\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_18 [label="__loc_65 a < 6\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_19 [label="__loc_48 b ≥ 6\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_22 [label="__loc_65 a < 6 ∧ b < 6\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+node_21 [label="__loc_92 a ≥ 6 ∧ b ≥ 6\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_23 [label="error a ≥ 6 ∧ b ≥ 6\l",peripheries=2,style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+node_24 [label="final a ≥ 6 ∧ b ≥ 6\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+node_20 [label="__loc_65 a < 6\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+node_17 [label="__loc_48 false\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+node_1 -> node_7 [label="a := 6; b := 6; a := 0\l",color="#FF0000",style=solid,fontname="Helvetica"];
+node_7 -> node_8 [label="assume a ≥ 6\l",color="#000000",style=solid,fontname="Helvetica"];
+node_7 -> node_16 [label="assume a < 6; b := 0\l",color="#FF0000",style=solid,fontname="Helvetica"];
+node_16 -> node_18 [label="assume b < 6; b := b + 1\l",color="#FF0000",style=solid,fontname="Helvetica"];
+node_16 -> node_17 [label="assume b ≥ 6; a := a + 1\l",color="#000000",style=solid,fontname="Helvetica"];
+node_18 -> node_19 [label="assume b ≥ 6; a := a + 1\l",color="#FF0000",style=solid,fontname="Helvetica"];
+node_18 -> node_20 [label="assume b < 6; b := b + 1\l",color="#000000",style=solid,fontname="Helvetica"];
+node_19 -> node_22 [label="assume a < 6; b := 0\l",color="#000000",style=solid,fontname="Helvetica"];
+node_19 -> node_21 [label="assume a ≥ 6\l",color="#FF0000",style=solid,fontname="Helvetica"];
+node_21 -> node_23 [label="assume a ≠ 6 ∨ b ≠ 6\l",color="#FF0000",style=solid,fontname="Helvetica"];
+node_21 -> node_24 [label="assume a = 6 ∧ b = 6; main_ret := 1\l",color="#000000",style=solid,fontname="Helvetica"];
+node_17 -> node_7 [label="\n",color="#000000",style=dashed,weight="0"];
+}

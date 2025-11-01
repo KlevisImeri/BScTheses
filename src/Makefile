@@ -20,13 +20,32 @@ convert_mermaid:
 		echo "No figures directory found."; \
 	fi
 
+convert_dot:
+	@echo "Checking DOT diagrams for updates..."
+	@if [ -d "./figures" ]; then \
+		cd ./figures && \
+		for file in *.dot; do \
+			if [ -f "$$file" ]; then \
+				pdf_file="$${file%.dot}.pdf"; \
+				if [ ! -f "$$pdf_file" ] || [ "$$file" -nt "$$pdf_file" ]; then \
+					echo "Converting $$file to $$pdf_file..."; \
+					dot -Tpdf "$$file" -o "$$pdf_file"; \
+				else \
+					echo "$$pdf_file is up to date."; \
+				fi; \
+			fi; \
+		done; \
+	else \
+		echo "No figures directory found."; \
+	fi
+
 all: clean xelatex
 	echo
 
 xelatex: compile_xelatex
 	mv $(DOCUMENT)-xelatex.pdf ../pdf/$(DOCUMENT).pdf
 
-compile_xelatex: convert_mermaid
+compile_xelatex: convert_mermaid convert_dot
 	xelatex $(MODE) $(DOCUMENT)
 	bibtex $(DOCUMENT)
 	xelatex $(MODE) $(DOCUMENT)
@@ -36,7 +55,7 @@ compile_xelatex: convert_mermaid
 pdflatex: compile_pdflatex
 	mv $(DOCUMENT)-pdflatex.pdf ../pdf/$(DOCUMENT).pdf
 
-compile_pdflatex: convert_mermaid
+compile_pdflatex: convert_mermaid convert_dot
 	pdflatex $(MODE) $(DOCUMENT)
 	bibtex $(DOCUMENT)
 	pdflatex $(MODE) $(DOCUMENT)
@@ -46,7 +65,7 @@ compile_pdflatex: convert_mermaid
 lualatex: compile_lualatex
 	mv $(DOCUMENT)-lualatex.pdf ../pdf/$(DOCUMENT).pdf
 
-compile_lualatex: convert_mermaid
+compile_lualatex: convert_mermaid convert_dot
 	lualatex $(MODE) $(DOCUMENT)
 	bibtex $(DOCUMENT)
 	lualatex $(MODE) $(DOCUMENT)
@@ -111,6 +130,17 @@ clean_mermaid:
 		for file in *.mmd; do \
 			if [ -f "$$file" ]; then \
 				rm -f "$${file%.mmd}.pdf"; \
+			fi; \
+		done; \
+	fi
+
+clean_dot:
+	@echo "Cleaning generated PDF files from DOT..."
+	@if [ -d "./figures" ]; then \
+		cd ./figures && \
+		for file in *.dot; do \
+			if [ -f "$$file" ]; then \
+				rm -f "$${file%.dot}.pdf"; \
 			fi; \
 		done; \
 	fi

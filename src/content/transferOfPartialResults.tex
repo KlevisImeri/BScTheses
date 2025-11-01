@@ -1,15 +1,183 @@
-\chapter{Partial Result Transfer}
+\chapter{Partial Results Transfer}
 
-\section{Overview}
+In this chapter we will introduce Cooperation and then 
+explain some ways how cooperation can be done. Then 
+we give the problem statetmet and proced on telling 
+the solutoins explaing hwo to transfer partial resutls.
+This will be doen by explaning how the partial resutls are 
+tranfert and then Injected. At at the end we give a 
+better approach to stop the algorithms then just a time limit.
 
-Here can draw the  also explain how the protofilos look in theta and so on
-inpit -> formal mdoel -> algorihtm -> reuslt
+\section{Copretion}
+As mentiond no algorhtms can solve all the specifities of a single Program.
+An approach to solving this problem has been through the sharing of
+information about the execution of one algorithm with the other, and vice
+versa, a strategy which is known as Cooperation. This shared information, which
+constitutes a partial result, can be a specific automaton, such as a General
+Intermediate Automaton (GIA) or an Assumption Automaton 
+(whicn constian the state space been successfully verified aby ussing assumption), 
+or it can be a witness that contains the derived invariants. Furthermore, Refiners have also become a
+very active research area in this field, specifically in regards to passing
+these partial results to tools that do not natively support full cooperation.
+Another very promising newly introduced method in this regard is Dynamic
+Program Splitting.
+
+A critical challenge in cooperative algorithm portfolios is determining the
+optimal runtime for an algorithm before extracting its partial result and
+passing it to a subsequent algorithm. This is a hard problem because it
+necessitates indepth knowledge of the algorithms and the ability to predict
+their future behavior. Solutions for predicting when an algorithm will not be
+able to finish its run, allowing for the extraction and transfer of partial
+results, have been proposed using pretrained AI models incorporating dynamic
+and static program parameters. However, this approach introduces several
+issues: the models tend to be overfitted to specific programs, querying the
+pre-trained model must occur during runtime, and carrying the pre-trained model
+itself in memory can consume significant memory space.
+
+\section{Problem Statement}
+\begin{enumerate} 
+\item The concept of sequentially passing partial results
+within an algorithm portfolio to consequently reduce the runtime of the
+subsequent algorithm is well-documented in the literature. However, these
+methods are often quite complicated and implementation intensive. In this
+report, we present a simpler approach: extracting invariants (similar to
+witness construction) from a partially executed CEGAR run and injecting them
+into the XCFA of the next algorithm. 
+
+\item While timeout prediction has been explored using pre-trained, offline AI
+models, there is no prior work on prediction using online models, which are lighter. In this
+paper, we propose an online prediction algorithm to forecast the timeout of
+CEGAR using Recursive Least Squares (RLS) algorithms. 
+\end{enumerate}
+
+\section{CEGAR Versus KInduction}
+CEGAR is an algorihtm that look at specific abstracted paths globaly from start to error
+wile the k-incution is more a local algorithm where where we try to prove the properties
+of the transtion relation. 
+Some progblem CEGAR can have is that to prove safety it has to tranverse all the paths 
+of the ARG which when high precision is needed to to so can be very slow becase the number os states is very large. 
+This is the problem \ref{ex1}. A another problem is that the interpolation at refiment 
+connot inver good precisions.
+In the other sides the problem with KInd is that it only looks for invartions given 
+by the properties of the transfer relation. This implies that it does not take 
+any assumtions regarding the strating state of the varibles in the program, in other words
+k-induciont is local. This can 
+be a problem when the condition to the error holds only if we take into account the 
+starting state which CEGAR does by looking at every path. That is the case wit example \ref{ex2}.
+Another problme the plain k-incution has is that it has to unrol the loops so if you have nested 
+loops the enrolling is slow.
+
+\subsection{Example 1}\label{ex1}
+\input{content/examples/YesPredNoKInd}
+\subsection{Example 2}\label{ex2}
+\input{content/examples/YesKIndNoPred}
+
+\section{Partial Results Transfer}
+Now that we have an understanding of when one algorithm may outperform another,
+and vice versa, the question is how to effectively extract information from one
+algorithm and inject it into another. There are various approaches to this
+transfer, which differ depending on the algorithms involved. We will
+specifically explain how to extract location invariants from a partial run of
+CEGAR and inject them into the XCFA.
+
+\subsection*{Partial Results Extraction}
+Partial results are extracted from an uncompleted CEGAR run by completely
+unrolling the ARG (exploring the whole state space) with the current, failing
+precision. We then extract all the states at specific locations and combine
+them using disjunctions (Ors) as follows:
+
+Let $ARG = (N,E,C)$ be the Abstract Reachability Graph.
+Let $S$ be the set of states and $L$ the set of locations.
+Let $R(l \in L) = \{N.S.s \mid \text{for all nodes } N \text{ such that } N.S.l = l\}$ be the set of states corresponding to location $l$ in the ARG nodes.
+$$\mathcal{I}_l = \bigvee_{s\in R(l)}s$$
+\noindent The extracted location invariant is an overapproximation of the program states that can be reached at that location.
+
+\subsection*{Partial Results Injection}
+After obtaining $l_{inv}$ for each location, we inject these invariants into
+the XCFA as assumptions, so that the subsequent algorithm receives an XCFA
+augmented with these assumptions. The mechanism for injection is that we
+given the invartin at locatoin $l_{inv}$ we add a new node call it $l_{partial}$. 
+Then we connect all the edges ingoting to l into $l_{partial}$ and edge one edge 
+from $l_{partial}$ to the l with the assumetion $[\mathcal{I}_l]$. Figure 
+\ref{Partial Result Injection} illustrates such a process. 
+
+\input{figures/PartialResultInjection}
+
+\subsection{Example}
+Below we will explain the process for a portfolio of the kind 
+$\mathrm{PredCart}(pRes) \xrightarrow{\text{any}} \mathrm{Kind}()$.
+
+\myfig
+{0.8\linewidth}
+{figures/PredCart(pRes) -> Kind().pdf}
+{A portfolio of $\mathrm{PredCart}(pRes) \xrightarrow{\text{any}} \mathrm{Kind}()$.}
+{PredCart(pRes) to Kind()}
+
+\input{figures/NoPredNoKind}
+
+CEGAR with Predicate abstraction has a very hard time solving this problem. This is manly 
+that the assert requires the exact value of the varibles. In other words we nned to find 
+$x>=2$  and $x<2$ as precision for each $x \in \{a,b\}$; This is a problamatic. 
+To explain why lets analysise how cegar woudl try to verify this program. 
+The first arg would be 
+
+\myfig
+{0.4\linewidth}
+{figures/arg0.pdf}
+{Example}
+{PredCart(pRes) to Kind()}
+\myfig
+{0.4\linewidth}
+{figures/arg1.pdf}
+{Example}
+{PredCart(pRes) to Kind()}
+\myfig
+{0.4\linewidth}
+{figures/arg2.pdf}
+{Example}
+{PredCart(pRes) to Kind()}
+% \myfig
+% {0.4\linewidth}
+% {figures/arg3.pdf}
+% {Example}
+% {PredCart(pRes) to Kind()}
 
 
-\section{Generating Partial Results}
 
-\section{Transfering Partial Results}
+\begin{align*}
+\mathbf{T}(s_k, s_{k+1}) \equiv
+&\ \big( 
+\dots\ \text{(original transitions not involving the error path)}\ \dots \\
+&\ \lor\ (\text{loc}_k = \ell_{\text{\_\_loc\_48}} \land a_k \ge 6 \land \text{loc}_{k+1} = \ell_{\text{partial3}} \land \dots) \\
+&\ \lor\ (\text{loc}_k = \ell_{\text{partial3}} \land \mathbf{(a_k \ge 6 \land b_k \ge 6)} \land \text{loc}_{k+1} = \ell_{\text{\_\_loc\_92}} \land \dots) \\
+&\ \lor\ (\text{loc}_k = \ell_{\text{\_\_loc\_92}} \land \neg(a_k = 6 \land b_k = 6) \land \text{loc}_{k+1} = \ell_{\text{partial4}} \land \dots) \\
+&\ \lor\ (\text{loc}_k = \ell_{\text{partial4}} \land \mathbf{(a_k \ge 6 \land b_k \ge 6)} \land \text{loc}_{k+1} = \ell_{\text{main\_error}} \land \dots) \\
+&\ \lor\ \dots\ \text{(other transitions for the safe path and inner loops)}\ \dots 
+\big)
+\end{align*}
 
-\section{Portfolio Combinations With Partial Results}
+\begin{align*}
+\mathbf{\Psi}_k \equiv\ 
+&\underbrace{(\text{loc}_1 \neq \ell_{\text{main\_error}}) \land \mathbf{T}(s_1, s_2) \land \dots \land \mathbf{T}(s_{k-1}, s_k) \land (\text{loc}_k \neq \ell_{\text{main\_error}})}_{\text{A valid and safe path of length } k} \\
+&\land\ \underbrace{\mathbf{T}(s_k, s_{k+1})}_{\text{A valid transition from } s_k \text{ to } s_{k+1} \textbf{ (using the new T)}} \\
+&\land\ \underbrace{(\text{loc}_{k+1} = \ell_{\text{main\_error}})}_{\text{The next state is the error state}}
+\end{align*}
 
 
+\begin{align*}
+\mathbf{T}(s_k, s_{k+1}) \equiv
+&\ \big( (\text{loc}_k = \ell_{\text{main\_init}} \land \text{loc}_{k+1} = \ell_{\text{\_\_loc\_48}} \land a_{k+1} = 0 \land b_{k+1} = 6) \\
+&\ \lor (\text{loc}_k = \ell_{\text{\_\_loc\_48}} \land a_k < 6 \land \text{loc}_{k+1} = \ell_{\text{\_\_loc\_65}} \land b_{k+1} = 0 \land a_{k+1} = a_k) \\
+&\ \lor (\text{loc}_k = \ell_{\text{\_\_loc\_48}} \land a_k \ge 6 \land \text{loc}_{k+1} = \ell_{\text{\_\_loc\_92}} \land a_{k+1} = a_k \land b_{k+1} = b_k) \\
+&\ \lor (\text{loc}_k = \ell_{\text{\_\_loc\_65}} \land b_k < 6 \land \text{loc}_{k+1} = \ell_{\text{\_\_loc\_65}} \land b_{k+1} = b_k + 1 \land a_{k+1} = a_k) \\
+&\ \lor (\text{loc}_k = \ell_{\text{\_\_loc\_65}} \land b_k \ge 6 \land \text{loc}_{k+1} = \ell_{\text{\_\_loc\_48}} \land a_{k+1} = a_k + 1 \land b_{k+1} = b_k) \\
+&\ \lor (\text{loc}_k = \ell_{\text{\_\_loc\_92}} \land (a_k = 6 \land b_k = 6) \land \text{loc}_{k+1} = \ell_{\text{main\_final}}) \\
+&\ \lor (\text{loc}_k = \ell_{\text{\_\_loc\_92}} \land \neg(a_k = 6 \land b_k = 6) \land \text{loc}_{k+1} = \ell_{\text{main\_error}}) \big)
+\end{align*}
+
+\begin{align*}
+\mathbf{\Psi}_k \equiv\ 
+&\underbrace{(\text{loc}_1 \neq \ell_{\text{main\_error}}) \land \mathbf{T}(s_1, s_2) \land \dots \land \mathbf{T}(s_{k-1}, s_k) \land (\text{loc}_k \neq \ell_{\text{main\_error}})}_{\text{A valid and safe path of length } k} \\
+&\land\ \underbrace{\mathbf{T}(s_k, s_{k+1})}_{\text{A valid transition from } s_k \text{ to } s_{k+1}} \\
+&\land\ \underbrace{(\text{loc}_{k+1} = \ell_{\text{main\_error}})}_{\text{The next state is the error state}}
+\end{align*}

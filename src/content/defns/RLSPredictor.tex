@@ -1,107 +1,130 @@
-\section{The Recursive Least Squares Solution for a General Line}
+\section{The One-Dimensional Recursive Least Squares Predictor}
 
-The RLS algorithm provides an elegant online solution to the line-fitting problem. To accommodate a general line with a bias term ($y = w_1 x + w_0$), we must extend the algorithm from a scalar to a vector formulation.
+Suppose we have a set of data points, $(x_1, y_1), \dots, (x_t, y_t)$,
+collected sequentially up to the current time $t$. For each point, let $x_i$ be
+the input and $y_i$ be the corresponding observed output. We assume a simple
+model with a single parameter, $w$, that we want to learn by minimizing the sum
+of squared errors. This is known as finding the Least Squares solution.
 
-The model is expressed in vector form, where the weight vector $\mathbf{w}$ contains both the intercept and the slope, and the input vector $\mathbf{h}(t)$ includes a constant term for the bias.
+To allow the model to adapt over time, we introduce an exponential forgetting
+factor, $\lambda$. The corresponding cost function, $J(t)$, is given by:
+$$J(t) = \sum_{i=1}^{t} \lambda^{t-i} (y_i - w(t)x_i)^2$$
+The weight, $w(t)$, is dependent on time because a new data point at $t+1$
+would require a recalculation of the optimal parameter. The forgetting factor,
+$\lambda$, ensures that more recent data points have a greater influence on the
+solution.
+
+To find the optimal weight $w(t)$ that minimizes $J(t)$, we take the derivative with respect to $w(t)$ and set it to zero.
+$$\frac{dJ(t)}{dw(t)} = \sum_{i=1}^{t} \lambda^{t-i} \cdot 2(y_i - w(t)x_i)(-x_i) = 0$$
+We can simplify this expression by dividing by $-2$ and rearranging the terms.
+$$\sum_{i=1}^{t} \lambda^{t-i} (y_i - w(t)x_i)(x_i) = 0$$
+Distributing $x_i$ and separating the summation yields:
+$$ \sum_{i=1}^{t} \lambda^{t-i} y_i x_i - \sum_{i=1}^{t} \lambda^{t-i} w(t)x_i^2 = 0 $$
+Since $w(t)$ is constant with respect to the summation index $i$, we can factor it out:
+$$ w(t) \sum_{i=1}^{t} \lambda^{t-i} x_i^2 = \sum_{i=1}^{t} \lambda^{t-i} y_i x_i $$
+Solving for $w(t)$ gives us the final batch least-squares solution:
+$$ \boxed{w(t) = \frac{\sum_{i=1}^{t} \lambda^{t-i} y_i x_i}{\sum_{i=1}^{t} \lambda^{t-i} x_i^2}} $$
+
+This formula represents the non-recursive, batch least-squares solution with a
+forgetting factor. It serves as the starting point for deriving the online,
+recursive equations.
+
+\subsection{The Online Solution}
+Calculating $w(t)$ from scratch every time a new data point $(x_t, y_t)$
+arrives is computationally inefficient. Instead, we can develop a method to
+incrementally update the weight. The goal is to find a function $f$ such that
+$w(t) = f(w(t-1), (x_t, y_t))$.
+
+To begin, we define the numerator and denominator of the batch solution as
+$q(t)$ and $R(t)$, respectively.
+\begin{align*}
+  q(t) &= \sum_{i=1}^{t} \lambda^{t-i} y_i x_i \\
+  R(t) &= \sum_{i=1}^{t} \lambda^{t-i} x_i^2
+\end{align*}
+These can be expressed in a recursive form:
+\begin{align*}
+  q(t) &= \lambda q(t-1) + y_t x_t \\
+  R(t) &= \lambda R(t-1) + x_t^2
+\end{align*}
+Now, we define $P(t) = 1/R(t)$. Using this definition and the recursive formula
+for $R(t)$, the Sherman-Morrison formula can be applied to find a recursive
+update for $P(t)$:
+$$
+P(t) = \frac{1}{\lambda \frac{1}{P(t-1)} + x_t^2}
+      = \left(\underbrace{\lambda \frac{1}{P(t-1)}}_{A}
+        + \underbrace{x x}_{v\,v^{\top}}\right)^{-1}
+      = \frac{P(t-1)}{\lambda + P(t-1)x_t^2}
+$$
+With these relationships, we can derive the update for $w(t) = P(t)q(t)$:
+\begin{align*}
+  w(t) &= P(t)[\lambda q(t-1) + y_t x_t] \\
+  w(t) &= P(t)[\lambda R(t-1)w(t-1) + y_t x_t] \\
+  w(t) &= P(t)[\frac{\lambda}{P(t-1)} w(t-1) + y_t x_t] \\
+\end{align*}
+From the definition of $P(t)$, we know $\lambda P(t-1)^{-1} = P(t)^{-1} -
+x_t^2$. Substituting this gives:
+\begin{align*}
+  w(t) &= P(t)[(P(t)^{-1} - x_t^2)w(t-1) + y_t x_t] \\
+  w(t) &= w(t-1) - P(t)x_t^2 w(t-1) + P(t)y_t x_t \\
+  w(t) &= w(t-1) + P(t)x_t(y_t - x_t w(t-1))
+\end{align*}
+By substituting the practical formula for the gain, we arrive at the complete
+online update rule:
+$$ \boxed{w(t)=w(t-1) + \frac{P(t-1)x_t}{\lambda + P(t-1)x_t^2}(y_t - x_t w(t-1))} $$
+Let's analyze the components of this important equation.
+
+The prediction error is:
+$$ e(t) = y_t - w(t-1)x_t $$
+The covariance update is:
+$$ P(t) = \frac{P(t-1)}{\lambda + P(t-1)x_t^2} $$
+The gain term, which scales the error, is given by:
+$$ k(t) = P(t)x_t = \frac{P(t-1)x_t}{\lambda + P(t-1)x_t^2} $$
+
+Simplifd eqution woudl look lik ethis:
+$$w(t)=w(t-1) + k(t)e(t)$$.
+
+A simplified representation of the weight update is given by the equation:
+$$w(t)=w(t-1) + k(t)e(t)$$
+
+The covariance term, $P(t)$, tells us the uncertainty of our weight estimate.
+In other words, it represents how confident we are in our prediction. The
+higher the covariance (uncertainty), the larger the gain becomes, which leads
+to a more significant update to the weight. Conversely, the smaller the
+covariance, the more certain we are, resulting in a smaller gain and more
+subtle weight adjustments.
+
+For these equations to work, we must initialize the model with starting values
+for the weight, $w(0)$, and the covariance, $P(0)$, and also specify the
+forgetting factor, $\lambda$.
+\begin{itemize}
+    \item The initial weight, $w(0)$, can be chosen based on what fits best,
+      but is often set to zero if no prior information is available.
+    \item We must start with a high initial covariance, $P(0)$, to reflect high
+      initial uncertainty.
+    \item The forgetting factor, $\lambda$, is usually chosen to be between 0.9
+      and 1.0. A value of 1 means no forgetting, while a value like 0.9
+      represents a high forgetting rate, as the influence of older data points
+      decays quickly.
+\end{itemize}
+
+These equations allow us to perform the update of the weights online as new
+data points arrive. Furthermore, while we have only considered a linear model
+with a single parameter (a line through the origin), this framework can be
+extended to include a bias term and multiple parameters. The derivation is
+analogous, but involves vectors and matrices instead of scalar values.
+
+\subsection{Application to Exponential Functions via Linearization} \label{linearization}
+
+Even though RLS algorthms is design for linear relationship, we can still do linearization tricks.
+The relationship we will need to work with in this reprot is the exponentcail relationship betwedn data points:
+$y=x^w$. We are tyring to approximate w given our data points. To do this 
+We will use the RLS predicto but we will sacale our data points by natural logarith so we can linearize the 
+relationship.
 \begin{align}
-    \mathbf{w}(t) &= \begin{bmatrix} \text{intercept } w_0(t) \\ \text{slope } w_1(t) \end{bmatrix} \\
-    \mathbf{h}(t) &= \begin{bmatrix} 1 \\ x(t) \end{bmatrix}
+    \ln(y) &= \ln(x^w) \\
+    \ln(y) &= w \cdot \ln(x)
 \end{align}
-The prediction is then given by the inner product:
-\begin{equation}
-    \hat{y}(t) = \mathbf{h}(t)^T \mathbf{w}(t-1)
-\end{equation}
-The algorithm recursively updates the weight vector $\mathbf{w}$ and a covariance matrix $\mathbf{P}$, which represents the confidence in the weight estimates. The final update equations become:
-
-\begin{enumerate}
-    \item \textbf{Prediction Error ($e$):} The error remains a scalar.
-    \begin{equation}
-        e(t) = y(t) - \mathbf{h}(t)^T \mathbf{w}(t-1)
-    \end{equation}
-    \item \textbf{Gain Vector ($\mathbf{k}$):} The gain is now a vector, determining the correction for each weight.
-    \begin{equation}
-        \mathbf{k}(t) = \frac{\mathbf{P}(t-1) \mathbf{h}(t)}{\lambda + \mathbf{h}(t)^T \mathbf{P}(t-1) \mathbf{h}(t)}
-    \end{equation}
-    \item \textbf{Weight Vector Update ($\mathbf{w}$):} The weight vector is updated using the gain vector and scalar error.
-    \begin{equation}
-        \mathbf{w}(t) = \mathbf{w}(t-1) + \mathbf{k}(t) e(t)
-    \end{equation}
-    \item \textbf{Covariance Matrix Update ($\mathbf{P}$):} The confidence is updated using a matrix operation.
-    \begin{equation}
-        \mathbf{P}(t) = \frac{1}{\lambda} [\mathbf{I} - \mathbf{k}(t) \mathbf{h}(t)^T] \mathbf{P}(t-1)
-    \end{equation}
-\end{enumerate}
-Here, $\mathbf{I}$ is the 2x2 identity matrix. This set of equations allows for a highly efficient, online estimation of the optimal intercept and slope for the best-fit line.
-
-\subsection*{How this affects the Application to Exponential Functions}
-When using linearization for a power-law function like $y = A \cdot x^w$, the logarithmic transformation now becomes:
-\begin{equation}
-    \ln(y) = \ln(A) + w \cdot \ln(x)
-\end{equation}
-This is a perfect linear model with a bias. We can define $y' = \ln(y)$, $x' = \ln(x)$, $w_0 = \ln(A)$, and $w_1 = w$. The model is $y' = w_0 + w_1 x'$.
-
-Therefore, the vector RLS can be applied directly by using the regressor vector $\mathbf{h}(t) = [1, \ln(x(t))]^T$ to estimate both the exponent $w_1$ and the logarithm of the amplitude $w_0$ simultaneously.
-
-% \chapter{The One-Dimensional Recursive Least Squares Predictor}
-%
-% \section{The Online Line Fitting Problem}
-%
-% A fundamental task in data analysis is to find a model that best fits a set of observed data points. For a simple linear relationship, the goal is to find the line that passes through the data with the minimum possible error. The standard approach is the method of Least Squares, which minimizes the sum of the squared differences between the observed data and the values predicted by the model.
-%
-% Consider the simplest linear model: a line passing through the origin, defined by a single parameter, the weight $w$:
-% \begin{equation}
-%     \hat{y} = w \cdot x
-% \end{equation}
-% Given a stream of data points $(x_i, y_i)$, the batch Least Squares solution finds the optimal $w$ by considering all points at once. However, in many real-world scenarios, data arrives sequentially. For such "online" systems, re-calculating the solution from scratch with every new data point is computationally inefficient and impractical. We require a method that can update its estimate of $w$ incrementally.
-%
-% \section{The Recursive Least Squares Solution}
-%
-% The Recursive Least Squares (RLS) algorithm provides an elegant online solution to this problem. Instead of re-processing the entire dataset, RLS updates the current parameter estimate based only on the newest data point and the previous estimate. This is achieved by incorporating a "forgetting factor," $\lambda$, which gives exponentially less weight to older data, allowing the predictor to adapt to systems whose parameters may change over time.
-%
-% The core idea is to adjust the current weight, $w(t-1)$, by an amount proportional to the most recent prediction error. This adjustment is scaled by a gain term, $k(t)$, which is intelligently calculated to ensure rapid convergence. The algorithm maintains two key internal states: the current weight estimate ($w$) and a covariance term ($P$), which represents the confidence in that estimate.
-%
-% The final update equations are as follows:
-% \begin{enumerate}
-%     \item \textbf{Prediction Error ($e$):} The difference between the actual value and the prediction.
-%     \begin{equation}
-%         e(t) = y(t) - w(t-1) \cdot x(t)
-%     \end{equation}
-%     \item \textbf{Gain ($k$):} Determines the magnitude of the correction.
-%     \begin{equation}
-%         k(t) = \frac{P(t-1) \cdot x(t)}{\lambda + x(t)^2 \cdot P(t-1)}
-%     \end{equation}
-%     \item \textbf{Weight Update ($w$):} The new weight is the old weight plus a correction.
-%     \begin{equation}
-%         w(t) = w(t-1) + k(t) \cdot e(t)
-%     \end{equation}
-%     \item \textbf{Covariance Update ($P$):} The confidence is updated for the next iteration.
-%     \begin{equation}
-%         P(t) = \frac{1}{\lambda} [1 - k(t) \cdot x(t)] P(t-1)
-%     \end{equation}
-% \end{enumerate}
-% This set of equations allows for a highly efficient, online estimation of the optimal weight $w$.
-%
-% \section{Application to Exponential Functions via Linearization}
-%
-% While the RLS predictor is designed for linear models, it can be extended to fit non-linear functions, such as exponential or power-law curves, through a simple data transformation. The key insight is to use logarithms to linearize the underlying relationship.
-%
-% Consider a power-law model of the form:
-% \begin{equation}
-%     y = x^w
-% \end{equation}
-% This relationship is non-linear. However, by taking the natural logarithm of both sides, we can transform it into a linear equation:
-% \begin{equation}
-%     \ln(y) = w \cdot \ln(x)
-% \end{equation}
-% Let us define new variables, $y' = \ln(y)$ and $x' = \ln(x)$. The relationship becomes:
-% \begin{equation}
-%     y' = w \cdot x'
-% \end{equation}
-% This is a linear model passing through the origin, which is exactly the problem that our one-dimensional RLS is designed to solve.
-%
-% Therefore, to approximate an exponential or power-law function, we can wrap the linear RLS predictor. The process is as follows:
-% \begin{enumerate}
-%     \item \textbf{Update Step:} When a new data point $(x, y)$ arrives, we first transform it into the logarithmic domain: $(x', y') = (\ln(x), \ln(y))$. We then pass these transformed values to the underlying linear RLS predictor to update the weight $w$.
-%     \item \textbf{Prediction Step:} To predict an output for a new input $x$, we first transform the input to $x' = \ln(x)$. We use the linear RLS to predict the output in the logarithmic domain, $\hat{y}' = w \cdot x'$. Finally, we transform the prediction back to the original domain by taking the exponent: $\hat{y} = \exp(\hat{y}')$.
-% \end{enumerate}
-% This technique allows the robust and adaptive nature of the RLS algorithm to be applied to a much wider class of functions, providing a powerful tool for online non-linear prediction.
+If we define new variables, $y' = \ln(y)$ and $x' = \ln(x)$, the relationship becomes:
+$y' = w \cdot x'$
+This transformed equation is a simple line through the origin, exactly the
+model our one-dimensional RLS algorithm is designed to solve.

@@ -1,0 +1,29 @@
+\begin{figure}[h]
+
+\center
+\begin{tikzpicture}[
+  node distance=2.5cm,
+  >={Stealth[scale=1.2]},
+  baseline=(current bounding box.north),
+  every edge/.style={draw, ->},
+  solidnode/.style={draw, circle, minimum size=1.0cm},
+  startnode/.style={solidnode, fill=black!20},
+  errornode/.style={solidnode, fill=red!20},
+  retnode/.style={solidnode, fill=green!20},
+  font=\scriptsize
+]
+
+
+\node[solidnode] (l1) {$l_1$};  
+\node[errornode, below right of=l1, node distance=3cm] (err) {err};
+\node[retnode, below left of=l1, node distance=3cm] (ret) {ret};
+
+\path      
+  (l1) edge node[left] {$[a \ge 2 \land a = 2 \land b = 2]$} (ret)
+  (l1) edge node[right] {$[(a \ge 2 \land a \neq 2) \lor (a \ge 2 \land b \neq 2)]$} (err);
+
+\end{tikzpicture}
+\caption{The simplifed exit loop conditions for program \ref{NoPredNoKInd}.}
+\label{NoPredNoKindSimple}
+\end{figure}
+

@@ -26,13 +26,19 @@
 
 \newcommand{\toolname}[1]{\textsc{#1}}
 \newcommand{\toolTheta}{\toolname{Theta}\xspace}
-\newcommand{\myfig}[5][h]{
+\newcommand{\myfig}[5][H]{
   \begin{figure}[#1] 
     \centering
     \includegraphics[width=#2]{#3} 
     \caption{#4} 
     \label{#5} 
   \end{figure}
+}
+\newcommand{\mysubfig}[4]{%
+  \centering
+  \includegraphics[width=#1]{#2}%
+  \subcaption{#3}%
+  \label{#4}%
 }
 
 \input{include/tdk-variables}
@@ -80,7 +86,7 @@
 \include{content/introduction}
 \include{content/background}
 \include{content/transferOfPartialResults}
-\include{content/stopingHeuristics}
+% \include{content/stopingHeuristics}
 \include{content/evaluation}
 \include{content/RelatedWork}
 \include{content/Conclusion}
@@ -106,7 +112,7 @@
 
 % Appendix
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-% \include{content/appendices}
+\include{content/appendices}
 
 %\label{page:last}
 \end{document}

@@ -1,0 +1,66 @@
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      node distance=2.2cm,
+      >={Stealth[scale=1.2]},
+      every edge/.style={draw, ->},
+      solidnode/.style={draw, circle, minimum size=1.0cm},
+      startnode/.style={solidnode, fill=black!20},
+      errornode/.style={solidnode, fill=red!20},
+      retnode/.style={solidnode, fill=green!20},
+      font=\scriptsize,
+      edge_label/.style={midway, align=center, font=\tiny}
+  ]
+
+    % --- Node Definitions ---
+    \node[startnode] (start) {start};
+    \node[solidnode, below of=start] (p1) {$p_1$};
+    \node[solidnode, below of=p1] (l1) {$l_1$};
+    \node[solidnode, below of=l1] (p2) {$p_2$};
+    \node[solidnode, below of=p2] (l2) {$l_2$};
+    \node[solidnode, right of=l1, node distance=3.5cm] (p3) {$p_3$};
+    \node[solidnode, right of=p3, node distance=3.5cm] (l3) {$l_3$};
+    
+    % --- Return/Error Path Nodes ---
+    \node[solidnode, below of=l3, xshift=-1cm, node distance=2cm] (pret) {$p_\text{ret}$};
+    \node[retnode, below of=pret] (ret) {ret};
+    \node[solidnode, below of=l3, xshift=1cm, node distance=2cm] (perr) {$p_\text{err}$};
+    \node[errornode, below of=perr] (err) {err};
+
+    % --- Edge Definitions ---
+    \path
+        % Initialization
+        (start) edge node[edge_label, left] {$a:=2; b:=2;$\\$a:=0$} (p1)
+        
+        % Outer loop entry with invariant
+        (p1) edge node[edge_label, left] {\colorbox{red!15}{$[a < 2 \lor b \ge 2]$}} (l1)
+        
+        % Inner loop entry
+        (l1) edge node[edge_label, left] {$[a<2]; b:=0$} (p2)
+        
+        % Inner loop start with invariant
+        (p2) edge node[edge_label, left] {\colorbox{red!15}{$[a < 2]$}} (l2)
+        
+        % Innermost loop (b)
+        (l2) edge[loop below] node[edge_label, below] {$[b<2]; b:=b+1$} (l2)
+        
+        % Exit inner loop back to p1
+        (l2) edge[bend left=70] node[edge_label, left] {$[b \ge 2]; a:=a+1$} (p1)
+        
+        % Exit outer loop to p3
+        (l1) edge node[edge_label, above] {$[a \ge 2]$} (p3)
+        
+        % Final exit with invariant
+        (p3) edge node[edge_label, above] {\colorbox{red!15}{$[a \ge 2 \land b \ge 2]$}} (l3)
+        
+        % Branch to return/error paths
+        (l3) edge node[edge_label, near start, left] {$[a = 2 \land b = 2]$} (pret)
+        (pret) edge node[edge_label, above] {\colorbox{red!15}{$[a \ge 2 \land b \ge 2]$}} (ret)
+        
+        (l3) edge node[edge_label, near start, right] {$[\neg(a = 2 \land b = 2)]$} (perr)
+        (perr) edge node[edge_label, above] {\colorbox{red!15}{$[a \ge 2 \land b \ge 2]$}} (err);
+        
+  \end{tikzpicture}
+  \caption{An XCFA with explicit intermediate locations ($p_i$) and injected invariant guards (highlighted in red).}
+  \label{InjectedXCFA}
+\end{figure}

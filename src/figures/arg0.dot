@@ -1,14 +1,14 @@
 digraph arg {
-label="";
-node_1 [label="init\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
-node_2 [label="__loc_48 true\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
-node_3 [label="__loc_92 true\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
-node_5 [label="error true\l",peripheries=2,style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
-node_6 [label="final true\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
-node_4 [label="__loc_65 true\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
-node_1 -> node_2 [label="a := 6; b := 6; a := 0\l",color="#FF0000",style=solid,fontname="Helvetica"];
-node_2 -> node_3 [label="assume a ≥ 6\l",color="#FF0000",style=solid,fontname="Helvetica"];
-node_2 -> node_4 [label="assume a < 6; b := 0\l",color="#000000",style=solid,fontname="Helvetica"];
-node_3 -> node_5 [label="assume a ≠ 6 ∨ b ≠ 6\l",color="#FF0000",style=solid,fontname="Helvetica"];
-node_3 -> node_6 [label="assume a = 6 ∧ b = 6; main_ret := 1\l",color="#000000",style=solid,fontname="Helvetica"];
+  label="";
+  node_1 [label="0: (start, true)\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+  node_2 [label="1: (l1, true)\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+  node_3 [label="2: (l3, true)\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+  node_5 [label="5: (error, true)\l",peripheries=2,style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+  node_6 [label="4: (final, true)\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+  node_4 [label="3: (l2, true)\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+  node_1 -> node_2 [label="a := 2; b := 2; a := 0\l",color="#FF0000",style=solid,fontname="Helvetica"];
+  node_2 -> node_3 [label="[a ≥ 2]\l",color="#FF0000",style=solid,fontname="Helvetica"];
+  node_2 -> node_4 [label="[a < 2]; b := 0\l",color="#000000",style=solid,fontname="Helvetica"];
+  node_3 -> node_5 [label="[a ≠ 2 ∨ b ≠ 2]\l",color="#FF0000",style=solid,fontname="Helvetica"];
+  node_3 -> node_6 [label="[a = 2 ∧ b = 2]\l",color="#000000",style=solid,fontname="Helvetica"];
 }

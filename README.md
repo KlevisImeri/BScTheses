@@ -6,6 +6,7 @@ For the latex text above:
 - write it in latex in a code block so i can copy it
 - please write only the latex as output. Dont give me any other sugesstion.
 - done use any subsections or chapetrs or document headline they are already made
+- Done use \[ \] pelae use the $ or the $$.
 ```
 
 ```ai 

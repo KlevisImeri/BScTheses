@@ -1,2 +1,42 @@
 \chapter{Related Work}
 
+Coming out with new model checking algorithms in formal verificaiton 
+is a very hard job, Thefore reserchesr try to conbine the 
+current algorhtms and exploit the advantages of them. This imples 
+that the idea of combinnig and passing partal result around 
+between these alroghms had been studies. The general idea to pass 
+the reutls around it to use invarints. These invartins can be 
+combines to form a witness. New witnesses are being refinee in the comunit 
+and differnt ways to pass them around winhtin algorhtms and withing 
+differt verifes is being studied. Accesped witnesses other forms 
+have been propos to pass partial rewsults. CPA achecker uses 
+a so called assumtion autmaton whcih tothet with the CPA chaker framework 
+of prodcut cpa's can be used to pass the already explored search space 
+to the next algothrm. This is called Conditonal model checking. Both 
+conditonal model cheicint wiht assumtion atumatoins and the passing witnesses 
+around have their own pross and cons. Thefore the  General Intermidate 
+Automaton had been Proposed to solve this problems. 
+Many verifies dont even support partial resutls so reducers have been 
+proposed to solve this problme. What reducers do is that they inject 
+the assumtion (invatoins) in the the code itself such that the  other 
+validation tool does not need to tranverse the paths that where 
+already tranversed. Another Introduced methjod in coperation  was 
+dyanmic program splting which when a given verifier and that verify 
+findt the problem hard it spltis the task and start tha veriftoin of 
+thos subtaks.
+When it comes to injectin invartions work has ben in in injection them 
+in Interpolation-Based Model Checking.
+A huge a amount of work has been done in cooperation but sitll all 
+these methods are hard to and complex to implement. Somtimes we 
+dont need very general aproches and we just awas to pass invarition 
+between the algorihtms inside a verfier. Thefore my solution proposed 
+a very simple and effetive way to do so.
+To be able to pass partial result we have to know for how long shold 
+the aglorhtms run so we good partila results can be extracted.
+This is a filed where not much work has been done. One of the studies 
+tries to employ an ai ofline model wich predtics if the current 
+algorithm will timeout the model perfomrs quite well. But disnong 
+the modle then trainging it and then running it (puting it in 
+meory and then the infrce time) during the exution is resourse intesive.
+Thefore to combat this we propose an online model usin the RLS predictor
+and linearizatoin fo the exposnention relation.

@@ -1,0 +1,139 @@
+\subsection{Example}\label{NoPredNoKindEx}
+Below we will explain the process for a portfolio of the kind 
+$\mathrm{PredCart}(pRes) \xrightarrow{\text{any}} \mathrm{Kind}()$.
+
+\myfig
+{0.8\linewidth}
+{figures/PredCart(pRes) -> Kind().pdf}
+{A portfolio of $\mathrm{PredCart}(pRes) \xrightarrow{\text{any}} \mathrm{Kind}()$.}
+{PredCart(pRes) to Kind()}
+
+\input{figures/NoPredNoKind}
+
+The progfam on fig \ref{NoPredNoKind} is hard to be verfied both by CEGAR checker with 
+predicate abstraction and k-induction. 
+For Predicate Abstraction this is manly 
+that the assert requires the exact value of the varibles. In other words we nned to find 
+$x>=2$  and $x<2$ as precision for each $x \in \{a,b\}$; This is a problamatic. 
+To explain why lets analysise how cegar woudl try to verify this program. 
+For the frist arg the precision $\Pi$ which imples we can eithe use the $\top$
+(true) or $\perp$ (false) state.
+Absstractor after searching the grapth finds the and possible counterexample in red 
+as seen in figure \ref{arg0}.
+The refiner sees that this conter example is impossible because betwen node 0 and 1 
+we have a:=0 and then from node 1 we take $a \ge 6$. This is where the refiner 
+enconter the first probelm there fore it updates the precision with $a \ge 2$. 
+
+\begin{figure}[ht!]
+    \centering
+    \begin{subfigure}{0.43\textwidth}
+        \mysubfig{\linewidth}{figures/arg0.pdf}{ARG with $\Pi=\{\}$}{arg0}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.54\textwidth}
+        \mysubfig{\linewidth}{figures/arg1.pdf}{ARG with $\Pi=\{(a \ge 2)\}$}{arg1}
+    \end{subfigure}
+    \vspace{1em}
+    \begin{subfigure}{0.55\textwidth}
+        \mysubfig{\linewidth}{figures/arg2.pdf}{ARG with $\Pi=\{(a \ge 2), (b \ge 2)\}$}{arg2}
+    \end{subfigure}
+    \caption{This is the main caption for all three figures.}
+    \label{AllARGs}
+\end{figure}
+
+Next the ARG is seached with $\Pi=\{(a \ge 2)\}$. From this the abstractor find 
+and conterexample and the figure \ref{arg1}. The problem here is betwen the 
+nodes 1 3 and 5. When you move from node 1 to 3  you set b:= 0 but the next 
+step from 3 to 5 is you assume $b \ge 2$ which is not correct, therefore 
+the refiner updates the precisoin to $\Pi=\{(a \ge 2), (b \ge 2)\}$. Now 
+after unrolling the new precision precions we get the ARG at figure \ref{arg2}.
+The refiner realizes that betwem 5 amd 6 becaise ot assiues $b \ge 2$ which is not tru 
+becuse from ndoe 1 to 2 we set b:=0 and then from dnode 2 to 5 we set b:=b+1=1.
+Therefore the refiner disides to keep track fo the value of b by adding 
+(b <= 0) to the precision. For the next itration it has to add (b <= 1) and then 
+it has to do the same thing with a<=0 adn then a<=1. 
+The prevfsion become $\Pi=\{(a \ge 2), (b \ge 2), (b \leq 0), (b \leq 1), (a \leq 0), (a \leq 1)\}$ 
+The problem is clear here the PredCart has to keep track of the exact value 
+of the variables because it can not generilize. This makes the precision very large 
+and the queires slow. The main thing is that the size of the precsion 
+$\Pi = (\text{Number of Variables}) \times (\text{Loop Bound} + 1)$
+In our case we have the loop bound be 2 but and we only ahve 2 for loops but we can extent it 
+just like in figure \ref{NoPredNoKind6}.
+Here teh loop bound is 6 and teh number of valriables is 4, thefore the size of the presion 
+should be $\Pi = 4(7) =32$. Which is very large beacuse the search space grows exponecially 
+with thenubmer of precisno ($2^{32}$)
+
+\input{figures/NoPredNoKind6}
+
+
+To explain why even k-incution works here lets just change the XCFA such that the exit 
+loop condition would make sence with our given property $P=(l \neq \text{err})$. 
+\input{figures/NoPredNoKindSimple}
+
+The $T(s_k, s_{k+1})$ contains the logical expresiont to the error as follows. 
+$$loc_k = l_1 \land ((a_k \ge 2 \land a_k \neq 2) \lor (a_k \ge 2 \land b_k \neq 2)) \land loc_{k+1} = \text{err}$$
+
+Lets analyse the $a_k \ge 2 \land a_k \neq 2$. The question in the inductive step 
+is that can you assign $a_0$ such that  $a_k \ge 2 \land a_k \neq 2$ evaluates to true. 
+%$a_k \leq 2 \lor a_k \neq 2$.
+We know that $a_k = k/2 + a_0$ (you incremtn every time the inner loop does 2 loops).
+Lets simplfy to $a_k = somthing + a_0$. KInduction with enough unrolling 
+also sees in the the hypothesis that if the a goes up it goes up by one. 
+So if it $a_0 \leq 2$ then when it exits the loop it has to be 2. 
+The problem is problem is that if  $a_0 >= 3$ then the program will never go in thd loop 
+and this condition holds but xcfa can be tranformed by addeinan sumtion between start and 
+l1 that $a=0$ so it take care of this. 
+The part $a_k \ge 2 \land b_k \neq 2$ is even the important part. You 
+have the same issue the first part had that is $b_k>=3$ but you can just 
+add the asuutiom like above the $b=2$. The mos importatn issue here is that 
+you can have $a_k >= 2$ and then chose $b_k<2$. In intutive works theere 
+is no condition saying that if you exit the a loop that is $a_k>=2$ you will also have $b_k>=2$.
+For k-indution to verify the program ti has to unroll all the loops. This is wher the probem 
+is. If i make the loop bound hight and add more loops it program the k-induciont will have to 
+urnoll $loop_bound ^ times number of loops$. For the example in \ref{NoPredNoKind6} we 
+will have ot to unroll $6^4 = 1296$ which is a lot.
+
+Now we will see how the invariants from Predicate analysis will help the k-indcution solve 
+this problem. Lest suppose we let predicage abstraacion in cegar run for 3 steps. 
+We will get the grapth on figure \ref{arg2}. 
+From this we can extrac the location invariants..
+\begin{multline*}
+  \mathcal{I}_{\text{inv}} = \{ (\text{start}, \text{true}), (l_1, (a < 2) \lor \text{false} \lor (b \ge 2)), \\
+  (l_2, (a < 2 \land b < 2) \lor (a < 2)), (l_3, \text{false} \lor (a \ge 2 \land b \ge 2)), \\
+  (\text{final}, a \ge 2 \land b \ge 2), (\text{error}, a \ge 2 \land b \ge 2) \}
+\end{multline*}
+No we simplify the expressions.
+\begin{multline*}
+  \mathcal{I}_{\text{inv}} = \{ (\text{start}, \text{true}), (l_1, a < 2 \lor b \ge 2), (l_2, a < 2), \\
+  (l_3, a \ge 2 \land b \ge 2), (\text{final}, a \ge 2 \land b \ge 2), (\text{error}, a \ge 2 \land b \ge 2) \}
+\end{multline*}
+
+Now we can inject the invartins to the XCFA.
+
+\input{figures/InjectedXCFA}
+
+We begin by analyzing why this problem is easily solvable using $k$-induction.
+To facilitate a simpler analysis, we first simplify the exit loop condition.
+
+For the path $l_1 \to p_3 \to l_3 \to p_{ret} \to ret$, the accumulated assumptions are:
+$$a \ge 2 \wedge a \ge 2 \wedge b \ge 2 \wedge a = 2 \wedge b = 2 \wedge a \ge 2 \wedge b \ge 2$$
+This expression can be simplified to:
+$$a \ge 2 \wedge b \ge 2 \wedge a = 2 \wedge b = 2$$
+Conversely, for the path $l_1 \to p_3 \to l_3 \to p_{err} \to err$, the accumulated assumptions are:
+$$a \ge 2 \wedge a \ge 2 \wedge b \ge 2 \wedge \neg(a = 2 \wedge b = 2) \wedge a \ge 2 \wedge b \ge 2$$
+This can be simplified to:
+$$(a \ge 2 \wedge b \ge 2 \wedge a \neq 2) \vee (a \ge 2 \wedge b \ge 2 \wedge b \neq 2)$$
+The figure \ref{NoPredNoKindSimpleInjected} shows the simplifed loop assumtions in the injected XCFA
+
+\input{figures/NoPredNoKindSimpleInjected}
+
+Now lets anylisy the disjunctions of the guard towards the location of the error. The first 
+disjunction  $(a \ge 2 \wedge b \ge 2 \wedge a \neq 2)$ is the same as the first disjuction 
+with otu the $b\ge2$ part. This just reinforces it more. The second disjuct is where the 
+injected helps k-indcution verify the program without needing to unroll the loops. 
+This is because k-indcution doesnt need to derive that when it exits the loop at a  with a>=2 
+b should also be b>=2. This result is injected. In can be seen in the dijuct 
+$(a \ge 2 \wedge b \ge 2 \wedge b \neq 2)$. k-indcution in the step acse learn form teh 
+hypotheses that a and b goes up by 1 there fore when they exit the loops they shold be a=2 and b=2. 
+This iimples for what ever $a_0<2$ or $b_0 <2$ the step case query can not be satisfied which imples 
+that we can never reach the error state, which proves the safety of the program.

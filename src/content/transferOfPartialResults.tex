@@ -16,7 +16,8 @@ versa, a strategy which is known as Cooperation. This shared information, which
 constitutes a partial result, can be a specific automaton, such as a General
 Intermediate Automaton (GIA) or an Assumption Automaton 
 (whicn constian the state space been successfully verified aby ussing assumption), 
-or it can be a witness that contains the derived invariants. Furthermore, Refiners have also become a
+or it can be a witness that contains the derived invariants. Furthermore,
+Reducers have also become a
 very active research area in this field, specifically in regards to passing
 these partial results to tools that do not natively support full cooperation.
 Another very promising newly introduced method in this regard is Dynamic
@@ -103,81 +104,107 @@ from $l_{partial}$ to the l with the assumetion $[\mathcal{I}_l]$. Figure
 
 \input{figures/PartialResultInjection}
 
-\subsection{Example}
-Below we will explain the process for a portfolio of the kind 
-$\mathrm{PredCart}(pRes) \xrightarrow{\text{any}} \mathrm{Kind}()$.
+\input{content/examples/NoPredNoKInd}
 
-\myfig
-{0.8\linewidth}
-{figures/PredCart(pRes) -> Kind().pdf}
-{A portfolio of $\mathrm{PredCart}(pRes) \xrightarrow{\text{any}} \mathrm{Kind}()$.}
-{PredCart(pRes) to Kind()}
+\section{Stopping Heuristics}
+Knowing when to stop an algorithm and transfer its partial results can
+significantly boost the performance of a portfolio. However, this is a
+difficult problem as it requires predicting the future behavior of the
+algorithms.
+In the example \ref{NoPredNoKindEx}, we decided to run the algorithm for only
+two iterations. However, for the example in \ref{NoPredNoKInd6}, which had four
+nested loops with a larger loop bound of 6, running only two CEGAR iterations
+would be insufficient to extract useful invariants. Therefore, it is crucial to
+develop methods for predicting when an algorithm has run long enough.
+Presently, the most common tactic is to let an algorithm run for a predefined
+amount of time. In other words, a timeout is given. Offline AI models have also
+been implemented to detect if an algorithm will exceed its time limit. Here, we
+propose an online algorithm to predict such a timeout specifically for
+predicate abstraction in CEGAR.
 
-\input{figures/NoPredNoKind}
+\section{Using RLS Predictor to Predict Predicate Abstraction CEGAR Timeout}
+During the CEGAR execution, there are many dynamic parameters we can work with.
+Some of them include the size of the precision, the ARG size, the complexity
+of SMT queries (i.e., the time it takes to resolve an SMT query), refinement
+parameters, \textbf{iteration time}, and others.
 
-CEGAR with Predicate abstraction has a very hard time solving this problem. This is manly 
-that the assert requires the exact value of the varibles. In other words we nned to find 
-$x>=2$  and $x<2$ as precision for each $x \in \{a,b\}$; This is a problamatic. 
-To explain why lets analysise how cegar woudl try to verify this program. 
-The first arg would be 
+First, let's analyze the size of the precision, $|\Pi|$. In predicate
+abstraction within CEGAR, $2^{|\Pi|}$ represents the number of possible states
+the program can be in with respect to the given precision. The problem with
+looking only at the precision size is that many of these states may be
+impossible to reach because the program never enters such configurations. Only
+a fraction of them are truly traversable. The exact number of traversable
+states cannot be known without exploring them, i.e., running the algorithm.
+Therefore, our heuristic will assume that the number of traversable states
+follows an exponential growth pattern with each iteration, a growth that is
+slower than the growth of all possible states, $2^{|\Pi|}$. An exponential
+growth is a reasonable estimate because the number of nodes in a path and
+the number of path in a program often expands exponentially .
 
-\myfig
-{0.4\linewidth}
-{figures/arg0.pdf}
-{Example}
-{PredCart(pRes) to Kind()}
-\myfig
-{0.4\linewidth}
-{figures/arg1.pdf}
-{Example}
-{PredCart(pRes) to Kind()}
-\myfig
-{0.4\linewidth}
-{figures/arg2.pdf}
-{Example}
-{PredCart(pRes) to Kind()}
-% \myfig
-% {0.4\linewidth}
-% {figures/arg3.pdf}
-% {Example}
-% {PredCart(pRes) to Kind()}
+Now, let's analyze the Abstract Reachability Graph (ARG) size. If we were to
+unroll the full ARG, we would explore all traversable states. However, CEGAR
+does not unroll the entire ARG; it only unrolls until the first error is found.
+The ARG size can give us information on how easily error states are found. A
+common issue with the ARG is that it can explode in size. This typically
+happens when all the easy-to-find error states have been discovered, by which
+time the precision has grown very large. The ARG must then prove safety with
+this large precision, which is the problem predicate abstraction faced in
+example \ref{ex2}. The ARG size can thus be used to detect state-space
+explosions. However, this has a limitation: there are cases where the state
+space explodes, but the SMT queries are so simple that the large state space is
+traversed very quickly.
 
+We could analyze more parameters, but their interactions become very complex.
+The novel idea here is that all the aforementioned issues and parameters are
+implicitly contained and combined within the iteration time.
+\begin{itemize}
+    \item Because the number of traversable states grows exponentially, the
+      iteration time also shows an exponential tendency.
+    \item It inherently includes the complexity of the SMT queries.
+    \item It resolves the issue with the ARG, where a state explosion could be
+      offset by easily traversable states, because of simple SMT queries.
+    \item It contains information about the easiness of finding errors. The
+      easier the error to find the smalle the iteration time, because the arg
+      is small.
+    \item It includes the refinement time.
+\end{itemize}
+The intuition is that all these parameters are somehow combined and expressed
+in the unit of time. Therefore, predicting a timeout based on the iteration
+time appears to be a very good and simple heuristic.
 
+As mentioned, because the traversable state space grows exponentially, the
+iteration time also has an exponential tendency. Our proposed algorithm
+operates according to the following steps:
+\begin{itemize}
+    \item A global upper-bound timeout for the entire process is maintained.
+    \item Upon the completion of each CEGAR iteration, a new data point is
+      recorded, consisting of the iteration number and its measured execution
+      time.
+    \item A one-dimensional RLS predictor, which uses the linearization
+      technique for exponential relationships as described in Section
+      \ref{linearization}, is updated with this new data point to predict the
+      time required for the subsequent iteration.
+    \item This predicted time is compared against the time remaining until the
+      global timeout. If the prediction exceeds the available time, the
+      algorithm is aborted; otherwise, the process repeats.
+\end{itemize}
 
-\begin{align*}
-\mathbf{T}(s_k, s_{k+1}) \equiv
-&\ \big( 
-\dots\ \text{(original transitions not involving the error path)}\ \dots \\
-&\ \lor\ (\text{loc}_k = \ell_{\text{\_\_loc\_48}} \land a_k \ge 6 \land \text{loc}_{k+1} = \ell_{\text{partial3}} \land \dots) \\
-&\ \lor\ (\text{loc}_k = \ell_{\text{partial3}} \land \mathbf{(a_k \ge 6 \land b_k \ge 6)} \land \text{loc}_{k+1} = \ell_{\text{\_\_loc\_92}} \land \dots) \\
-&\ \lor\ (\text{loc}_k = \ell_{\text{\_\_loc\_92}} \land \neg(a_k = 6 \land b_k = 6) \land \text{loc}_{k+1} = \ell_{\text{partial4}} \land \dots) \\
-&\ \lor\ (\text{loc}_k = \ell_{\text{partial4}} \land \mathbf{(a_k \ge 6 \land b_k \ge 6)} \land \text{loc}_{k+1} = \ell_{\text{main\_error}} \land \dots) \\
-&\ \lor\ \dots\ \text{(other transitions for the safe path and inner loops)}\ \dots 
-\big)
-\end{align*}
+\input{figures/IterationTimeHeuristic.tex}
 
-\begin{align*}
-\mathbf{\Psi}_k \equiv\ 
-&\underbrace{(\text{loc}_1 \neq \ell_{\text{main\_error}}) \land \mathbf{T}(s_1, s_2) \land \dots \land \mathbf{T}(s_{k-1}, s_k) \land (\text{loc}_k \neq \ell_{\text{main\_error}})}_{\text{A valid and safe path of length } k} \\
-&\land\ \underbrace{\mathbf{T}(s_k, s_{k+1})}_{\text{A valid transition from } s_k \text{ to } s_{k+1} \textbf{ (using the new T)}} \\
-&\land\ \underbrace{(\text{loc}_{k+1} = \ell_{\text{main\_error}})}_{\text{The next state is the error state}}
-\end{align*}
+\subsection*{Prediction Staet Space Explosion} \label{StateSpaceExplosion}
+How do we predict state space explision. Currenlty in our implemetation we  
+employ the methods that if the real value of th iteration time is  
+so much larger then the predicted we just assume we have a state space explosion.
+But a better way to do this it to continuisly keep track of the current time iteration. 
+our caculation are not expesive so we can keep track of the curren time iteration during 
+CEGART and culate the timeout predictoin many times during one iteration with this continusly 
+growin iteration time. This is update by removing the current 
+added iteratino time from the datase set (just repace $w_t$ with $w_t-1$ and peplace 
+$P(t)$ with $P(t-1)$ this is the same as you never addin gthe lasat data point) 
+and adding the currenlty updated iteration time.
+This can be keeped for exmpale caculate every time the arg visited all the edges of a node.
+The problme with our curent impelmtention of aonly updateing at the end is that we 
+can only detenc the stata space explosion in an iteration only after it ends 
+while the proposed continoues update can also predict this staet space explsoion 
+acccuratly even if that state stpadec explsino in this itertaion makes the algorihtm a timeout.
 
-
-\begin{align*}
-\mathbf{T}(s_k, s_{k+1}) \equiv
-&\ \big( (\text{loc}_k = \ell_{\text{main\_init}} \land \text{loc}_{k+1} = \ell_{\text{\_\_loc\_48}} \land a_{k+1} = 0 \land b_{k+1} = 6) \\
-&\ \lor (\text{loc}_k = \ell_{\text{\_\_loc\_48}} \land a_k < 6 \land \text{loc}_{k+1} = \ell_{\text{\_\_loc\_65}} \land b_{k+1} = 0 \land a_{k+1} = a_k) \\
-&\ \lor (\text{loc}_k = \ell_{\text{\_\_loc\_48}} \land a_k \ge 6 \land \text{loc}_{k+1} = \ell_{\text{\_\_loc\_92}} \land a_{k+1} = a_k \land b_{k+1} = b_k) \\
-&\ \lor (\text{loc}_k = \ell_{\text{\_\_loc\_65}} \land b_k < 6 \land \text{loc}_{k+1} = \ell_{\text{\_\_loc\_65}} \land b_{k+1} = b_k + 1 \land a_{k+1} = a_k) \\
-&\ \lor (\text{loc}_k = \ell_{\text{\_\_loc\_65}} \land b_k \ge 6 \land \text{loc}_{k+1} = \ell_{\text{\_\_loc\_48}} \land a_{k+1} = a_k + 1 \land b_{k+1} = b_k) \\
-&\ \lor (\text{loc}_k = \ell_{\text{\_\_loc\_92}} \land (a_k = 6 \land b_k = 6) \land \text{loc}_{k+1} = \ell_{\text{main\_final}}) \\
-&\ \lor (\text{loc}_k = \ell_{\text{\_\_loc\_92}} \land \neg(a_k = 6 \land b_k = 6) \land \text{loc}_{k+1} = \ell_{\text{main\_error}}) \big)
-\end{align*}
-
-\begin{align*}
-\mathbf{\Psi}_k \equiv\ 
-&\underbrace{(\text{loc}_1 \neq \ell_{\text{main\_error}}) \land \mathbf{T}(s_1, s_2) \land \dots \land \mathbf{T}(s_{k-1}, s_k) \land (\text{loc}_k \neq \ell_{\text{main\_error}})}_{\text{A valid and safe path of length } k} \\
-&\land\ \underbrace{\mathbf{T}(s_k, s_{k+1})}_{\text{A valid transition from } s_k \text{ to } s_{k+1}} \\
-&\land\ \underbrace{(\text{loc}_{k+1} = \ell_{\text{main\_error}})}_{\text{The next state is the error state}}
-\end{align*}

@@ -58,9 +58,9 @@ int main() {
         
         % Branch to error or return
         (exit_cond) edge node[right] {$[a = 2 \land b = 2]$} (ret)
-        (exit_cond) edge node[right] {$[\neg(a = 2 \land b = 2)]$} (err);
+        (exit_cond) edge node[right] {$[a \neq 2 \lor b \neq 2]$} (err);
 
   \end{tikzpicture}
   \caption{A CFA for the nested loop program with an explicit exit node before branching to the final assertion state.}
-  \label{NoPredNoKind_Modified}
+  \label{NoPredNoKInd}
 \end{figure}

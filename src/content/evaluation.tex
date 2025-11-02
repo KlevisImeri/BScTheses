@@ -1,8 +1,241 @@
 \chapter{Evaluation}
-\section{Evaluation Design} 
-\subsection{Research Questions} quesiotns are here
-\subsection{Evaluation Enviroment} (and maybe even cut this up to more subsections, whatever - the point is to describe the tools, configurations, what are the baselines, what are the subjects, etc.)
-\section{Analysis of Results} (yes, subsection per RQ)
-\section{Discussion of results} (this has to have an overall discussion and threats to validity - mainly internal and external, see e.g., the above manuscripts, something like that) 
-  \subsection{Threats to validity}
+In this chapter, we will outline the design of the evaluation to test our newly
+proposed algorithms. We will then formulate our research questions and analyze
+the results in accordance with these questions. Finally, we will provide an
+overall discussion and address any threats to the validity of our findings.
 
+\section{Evaluation Design}
+To perform our evaluation, we will construct sequential portfolios of the following types:
+\begin{enumerate}
+    \item $\mathrm{KInd}(900)$
+    \item $\mathrm{PredCart}(900)$
+    \item $\mathrm{PredCart}(100) \xrightarrow{\text{any}} \mathrm{KInd}()$
+    \item $\mathrm{PredCart}(100, \text{pRes}) \xrightarrow{\text{any}} \mathrm{KInd}()$
+    \item $\mathrm{PredCart}(100, \text{pRes}, \text{Heu}) \xrightarrow{\text{any}} \mathrm{KInd}()$
+    \item $\mathrm{PredCart}(900, \text{pRes}) \xrightarrow{\text{any}} \mathrm{KInd}()$
+    \item $\mathrm{PredCart}(900, \text{pRes}, \text{Heu}) \xrightarrow{\text{any}} \mathrm{KInd}()$
+\end{enumerate}
+Where $\text{pRes}$ is shorthand for partial results and $\text{Heu}$ is shorthand for heuristic.
+As an example, the last portfolio is configured to run predicate abstraction for 900 seconds, passing the partial results while also utilizing the heuristic. If any error occurs, $\mathrm{KInd}$ is used as a fallback.
+For the timeout prediction heuristic, we will use the portfolios $\mathrm{PredCart}(900, \text{pRes}) \xrightarrow{\text{any}} \mathrm{KInd}()$ and $\mathrm{PredCart}(900, \text{pRes}, \text{Heu}) \xrightarrow{\text{any}} \mathrm{KInd}()$.
+
+\begin{itemize}
+    \item \textbf{True Positives (TP):} The heuristic predicted a timeout, and
+    a timeout actually occurred.     
+    \item \textbf{True Negatives (TN):} The heuristic predicted no timeout, and
+    a timeout did not occur. 
+    \item \textbf{False Positives (FP):} The heuristic predicted a timeout, but
+    a timeout did not occur. 
+    \item \textbf{False Negatives (FN):} The heuristic predicted no timeout,
+    but a timeout did occur. 
+\end{itemize}
+
+Using these definitions, we will compute the following standard metrics:
+$$ \text{Accuracy} = \frac{TP + TN}{TP + TN + FN + FP} $$
+$$ \text{Precision} = \frac{TP}{TP + FP} $$
+$$ \text{Recall} = \frac{TP}{TP + FN} $$
+$$ \text{Specificity} = \frac{TN}{TN + FP} $$
+$$ \text{F1 Score} = \frac{2 \times \text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}} $$
+
+\textbf{Accuracy} indicates the percentage of correct predictions made by our
+heuristic. However, this metric can be misleading if the number of actual
+timeouts is low, as is the case for our test suite.
+
+\textbf{Precision} answers the question: when our heuristic predicts a timeout,
+how often is it correct? This helps gauge the reliability of our heuristic.
+
+\textbf{Recall} addresses: of all the runs that were actually going to time
+out, what fraction did we successfully catch? This is useful for determining if
+our algorithm is effective at predicting timeouts when they occur.
+
+\textbf{Specificity} tells us: of all the runs that were not going to time out,
+how many did our heuristic correctly identify as safe to continue?
+
+Arguably, we are most concerned with how well our algorithm performs at
+predicting timeouts. Therefore, precision and recall are particularly
+important, as we want to catch as many timeouts as possible without being
+overly imprecise. To balance these two aspects, we use the \textbf{F1 score} as
+a single, combined metric.
+
+
+\subsection{Research Questions}
+
+Our evaluation aims to answer the following questions:
+\begin{itemize}
+  \item \textbf{RQ1 (Effectiveness of the Partial Result Transfer Algorithm):} How many new programs, which could not be solved by either standalone algorithm, can our proposed partial result transfer algorithm solve?
+  \item \textbf{RQ2 (Effectiveness of the Iteration Time \text{Heu}ristic):} How effective is our proposed iteration time heuristic at predicting timeouts?
+\end{itemize}
+
+\subsubsection*{Benchmark Set}
+For our benchmark set, we utilize SV-Benchmarks, which contains a large number
+of C programs, in the version used by SV-COMP'25. From the reachability safety
+category, we selected the \texttt{ControlFlow}, \texttt{ECA}, and
+\texttt{Loops} subcategories, resulting in a total of 2774 test cases.
+
+\subsubsection*{Benchmark Environment}
+To ensure the reliability of our evaluation, we employed \texttt{BENCHEXEC}
+version \texttt{d33e473} for benchmarking on a cloud cluster orchestrated by
+\texttt{BENCHCLOUD}. The experiments were conducted on machines running Ubuntu
+24.04, each configured with an Intel Xeon E5-1230 CPU (featuring 4 physical
+cores with 2 processing units each) and 33 GB of RAM. For the verification
+process, we adhered to the same constraints as the SV-COMP (International
+Competition on Software Verification), imposing a time limit of 900 seconds and
+a memory limit of 15 GB. All experiments were restricted to using 2 processing
+units.
+
+\subsubsection*{Tool Support}
+The aforementioned algorithms and portfolios are implemented in \toolTheta.
+Within this framework, we implemented the partial result extraction from the
+Abstract Reachability Graph (ARG) in the CEGAR loop. The injection of partial
+results was implemented in the XCFA module of \toolTheta. We also implemented a
+one-dimensional Recursive Least Squares (RLS) predictor with linearization for
+exponential properties, which is used to realize our iteration time heuristic
+algorithm.
+
+\section{Analysis of Results} 
+
+\myfig
+{1.0\linewidth}
+{figures/benchmarks.pdf}
+{CPU time quantile plot comparing configurations of the proposed algorithms (PredCart and KInd) with and without partial result transfer and iteration time heuristic.}
+{benchmarks}
+
+
+
+\subsection{RQ1: Effectiveness of the Partial Result Transfer Algorithm}
+
+The graph in Figure \ref{fig:benchmarks} provides significant insights into our
+algorithm's performance. Let's first analyze the portfolios without the
+heuristic. The portfolio $\mathrm{PredCart}(100, \text{pRes}) \xrightarrow{\text{any}}
+\mathrm{KInd}()$ performs worse than the standalone $\mathrm{PredCart}(900)$
+regarding the total number of test cases solved. On the other hand, it is
+faster for the test cases it does solve. This is mainly because K-Induction
+solves significantly fewer tasks than Predicate Abstraction with Cartesian
+Abstraction (PredCart). Consequently, allocating more time to PredCart, as in
+the $\mathrm{PredCart}(900, \text{pRes}) \xrightarrow{\text{any}} \mathrm{KInd}()$
+portfolio, allows it to solve more tasks.
+
+To answer our research question, we must evaluate how effective the partial
+results truly were. There are 2118 test cases where both
+$\mathrm{PredCart}(900)$ and $\mathrm{KInd}(900)$ fail. Out of these difficult
+instances, the $\mathrm{PredCart}(100, \text{pRes}) \xrightarrow{\text{any}}
+\mathrm{KInd}()$ portfolio solves 13. Furthermore, when comparing the portfolio
+versions with and without partial results, we see that out of the 1337 cases
+where $\mathrm{PredCart}(100) \xrightarrow{\text{any}} \mathrm{KInd}()$ timed
+out, the version with partial results, $\mathrm{PredCart}(100, \text{pRes})
+\xrightarrow{\text{any}} \mathrm{KInd}()$, was able to solve 20 of them.
+
+These may not seem like large numbers, but the test cases where both PredCart
+and K-Induction fail are inherently hard problems. Additionally, combining
+different algorithms can introduce other implementation challenges.
+
+On the other hand, the portfolio $\mathrm{PredCart}(900, \text{pRes})
+\xrightarrow{\text{any}} \mathrm{KInd}()$ solves no new test cases. This is
+because partial results are only extracted when a timeout occurs. In this
+configuration, the timeout for the first stage happens only when the entire
+portfolio's time limit is reached, leaving no time for the second stage to run.
+
+As seen in the graph, the overall performance difference between the portfolios
+with and without partial results is small, and the effects on the overall
+performance are negligible. However, the key advantage is the ability to solve
+test cases that were not solvable before in a reasonable amount of time. In
+conclusion, while our partial result transfer algorithm is not highly effective
+across the board, it successfully solves certain test cases that were
+previously unsolvable. The detailed results are presented in the accompanying
+tables.
+
+\subsection{RQ2: Effectiveness of the Iteration Time \text{Heu}ristic}
+To analyze the effectiveness of the iteration time heuristic, we will evaluate
+its performance metrics. We compare the actual timeouts observed in
+$\mathrm{PredCart}(900)$ with the predicted timeouts from the portfolio
+$\mathrm{PredCart}(900, \text{pRes}, \text{Heu}) \xrightarrow{\text{any}} \mathrm{KInd}()$.
+This heuristic requires setting several initialization parameters, for which we
+used the following values: $w = 1.7$, $P(0) = 1000$, and $\lambda = 0.96$. The
+value $w = 1.7$ was chosen based on the intuition of how much the number of
+traversable states would increase, although in reality, we observed this factor
+to be closer to the 1.0 to 1.1 range. For the forgetting factor, $\lambda$, we
+chose a middle-ground value to allow the algorithm to be more flexible when the
+behavior of the CEGAR loop changes abruptly. We set a high initial covariance
+of $P(0) = 1000$ because we have no prior information about the algorithm's
+behavior at the beginning and we want the algorithm to learn fast.
+After extracting the results, we found that 1737
+cases failed for reasons other than a timeout. We, therefore, computed the
+metrics based on the remaining 1037 relevant cases.
+
+\begin{table}[h!]
+\centering
+\caption{\text{Heu}ristic Performance Metrics}
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Metric} & \textbf{Value} \\
+\hline
+True Positives (TP) & 290 \\
+True Negatives (TN) & 575 \\
+False Positives (FP) & 26 \\
+False Negatives (FN) & 146 \\
+\hline
+Accuracy & 0.8341 \\
+Precision & 0.9177 \\
+Recall & 0.6651 \\
+Specificity & 0.9567 \\
+F1 Score & 0.7713 \\
+\hline
+\end{tabular}
+\label{tab:heuristic_metrics}
+\end{table}
+
+From these results, we observe that our algorithm achieves very high precision
+and specificity. This indicates that when the heuristic predicts a timeout, it
+is correct in most cases, and it is also very effective at identifying runs
+that will not time out.
+
+On the other hand, the recall is somewhat lower. As mentioned in Subsection
+\ref{StateSpaceExplosion}, this is mainly because we do not implement a
+continuous update of the heuristic, instead, it is only updated at the end of
+each iteration. Therefore, when a sudden state space explosion occurs, our
+heuristic can only predict a timeout after the costly iteration has already
+finished.
+
+Even though there is significant room for improvement, our prediction algorithm
+performs quite well, achieving an F1 score of 0.7713.
+
+\section{Discussion of results}  
+As seen from the evaluation, the algorithms we proposed show positive results.
+While the partial result transfer algorithm does not perform exceptionally well
+overall, it still solves 13 cases that were previously unsolvable. It is
+important to mention that implementation complexities can accumulate when
+algorithms are combined, making even a small number of newly solved cases a
+significant result.
+
+On the other hand, the timeout prediction algorithm performs flawlessly, with
+very high precision and specificity. Although the recall is somewhat lower,
+this could potentially be improved with a more fine-grained update of the
+heuristic during execution.
+
+One hurdle in obtaining these results is the necessity of running many types of
+portfolios, which becomes computationally expensive, especially if mistakes are
+made in the setup. Another challenge is the presence of errors within
+\toolTheta in certain scenarios. For example, as seen in Figure
+\ref{benchmarks}, the portfolios with timeout prediction do not perform better
+than those without it. The reason for this is not that the timeout prediction
+itself is flawed, but rather that there are no instances in our benchmark set
+where PredCart times out on a program that K-Induction can subsequently solve.
+This implies there was no opportunity for our heuristic to create a positive
+impact on the overall portfolio performance in these specific tests.
+
+\subsection{Threats to Validity}
+
+\paragraph{External Validity}
+The generalizability of our conclusions is limited by the scope of the
+benchmarks evaluated. As the selected set of tasks was not exhaustive, the
+observed performance metrics may not be representative of the tools' behavior
+across all possible scenarios.
+
+\paragraph{Internal Validity}
+We established a robust and consistent measurement environment through the
+BenchExec framework, which leverages advanced Linux kernel features for
+reliable execution. Despite this, potential threats to precision remain.
+Uncontrolled environmental factors, such as temperature, and inherent
+non-determinism in tool execution can lead to minor variations in CPU time.
+Furthermore, the risk of software bugs is amplified when algorithms are
+designed to cooperate.

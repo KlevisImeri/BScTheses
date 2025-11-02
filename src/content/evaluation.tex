@@ -19,16 +19,13 @@ Where $\text{pRes}$ is shorthand for partial results and $\text{Heu}$ is shortha
 As an example, the last portfolio is configured to run predicate abstraction for 900 seconds, passing the partial results while also utilizing the heuristic. If any error occurs, $\mathrm{KInd}$ is used as a fallback.
 For the timeout prediction heuristic, we will use the portfolios $\mathrm{PredCart}(900, \text{pRes}) \xrightarrow{\text{any}} \mathrm{KInd}()$ and $\mathrm{PredCart}(900, \text{pRes}, \text{Heu}) \xrightarrow{\text{any}} \mathrm{KInd}()$.
 
-\begin{itemize}
-    \item \textbf{True Positives (TP):} The heuristic predicted a timeout, and
-    a timeout actually occurred.     
-    \item \textbf{True Negatives (TN):} The heuristic predicted no timeout, and
-    a timeout did not occur. 
-    \item \textbf{False Positives (FP):} The heuristic predicted a timeout, but
-    a timeout did not occur. 
-    \item \textbf{False Negatives (FN):} The heuristic predicted no timeout,
-    but a timeout did occur. 
-\end{itemize}
+The heuristic's performance can be described using four categories:
+\textit{True Positives (TP)} occur when it correctly predicts a timeout that
+indeed happens, while \textit{True Negatives (TN)} indicate correctly
+predicting that no timeout occurs. In contrast, \textit{False Positives (FP)}
+represent cases where a timeout is predicted but does not occur, and
+\textit{False Negatives (FN)} capture situations where the heuristic fails to
+predict a timeout that actually happens.
 
 Using these definitions, we will compute the following standard metrics:
 $$ \text{Accuracy} = \frac{TP + TN}{TP + TN + FN + FP} $$
@@ -73,22 +70,19 @@ category, we selected the \texttt{ControlFlow}, \texttt{ECA}, and
 \texttt{Loops} subcategories, resulting in a total of 2774 test cases.
 
 \subsubsection*{Benchmark Environment}
-To ensure the reliability of our evaluation, we employed \texttt{BENCHEXEC}
-version \texttt{d33e473} for benchmarking on a cloud cluster orchestrated by
-\texttt{BENCHCLOUD}. The experiments were conducted on machines running Ubuntu
-24.04, each configured with an Intel Xeon E5-1230 CPU (featuring 4 physical
-cores with 2 processing units each) and 33 GB of RAM. For the verification
-process, we adhered to the same constraints as the SV-COMP (International
-Competition on Software Verification), imposing a time limit of 900 seconds and
-a memory limit of 15 GB. All experiments were restricted to using 2 processing
-units.
+To ensure the reliability of our evaluation, we employed \texttt{BENCHEXEC}, a
+reliable benchmarking framework, for our experiments. The experiments
+were conducted on virtual machines orchestrated by \texttt{BENCHCLOUD}. For the
+verification process, we adhered to the constraints of the SV-COMP
+(International Competition on Software Verification), imposing a time limit of
+900 seconds, a memory limit of 15 GB, and restricting each run to 2 CPU cores.
 
 \subsubsection*{Tool Support}
 The aforementioned algorithms and portfolios are implemented in \toolTheta.
 Within this framework, we implemented the partial result extraction from the
 Abstract Reachability Graph (ARG) in the CEGAR loop. The injection of partial
-results was implemented in the XCFA module of \toolTheta. We also implemented a
-one-dimensional Recursive Least Squares (RLS) predictor with linearization for
+results was implemented in the XCFA module of \toolTheta. We also implemented 
+in theta a one dimensional Recursive Least Squares (RLS) predictor with linearization for
 exponential properties, which is used to realize our iteration time heuristic
 algorithm.
 
@@ -96,15 +90,14 @@ algorithm.
 
 \myfig
 {1.0\linewidth}
-{figures/benchmarks.pdf}
+{figures/benchmarksL.pdf}
 {CPU time quantile plot comparing configurations of the proposed algorithms (PredCart and KInd) with and without partial result transfer and iteration time heuristic.}
 {benchmarks}
 
 
-
 \subsection{RQ1: Effectiveness of the Partial Result Transfer Algorithm}
 
-The graph in Figure \ref{fig:benchmarks} provides significant insights into our
+The graph in Figure \ref{benchmarks} provides significant insights into our
 algorithm's performance. Let's first analyze the portfolios without the
 heuristic. The portfolio $\mathrm{PredCart}(100, \text{pRes}) \xrightarrow{\text{any}}
 \mathrm{KInd}()$ performs worse than the standalone $\mathrm{PredCart}(900)$
@@ -119,11 +112,11 @@ To answer our research question, we must evaluate how effective the partial
 results truly were. There are 2118 test cases where both
 $\mathrm{PredCart}(900)$ and $\mathrm{KInd}(900)$ fail. Out of these difficult
 instances, the $\mathrm{PredCart}(100, \text{pRes}) \xrightarrow{\text{any}}
-\mathrm{KInd}()$ portfolio solves 13. Furthermore, when comparing the portfolio
+\mathrm{KInd}()$ portfolio solves \textbf{\textit{13}}. Furthermore, when comparing the portfolio
 versions with and without partial results, we see that out of the 1337 cases
 where $\mathrm{PredCart}(100) \xrightarrow{\text{any}} \mathrm{KInd}()$ timed
 out, the version with partial results, $\mathrm{PredCart}(100, \text{pRes})
-\xrightarrow{\text{any}} \mathrm{KInd}()$, was able to solve 20 of them.
+\xrightarrow{\text{any}} \mathrm{KInd}()$, was able to solve \textbf{\textit{20}} of them.
 
 These may not seem like large numbers, but the test cases where both PredCart
 and K-Induction fail are inherently hard problems. Additionally, combining
@@ -141,8 +134,7 @@ performance are negligible. However, the key advantage is the ability to solve
 test cases that were not solvable before in a reasonable amount of time. In
 conclusion, while our partial result transfer algorithm is not highly effective
 across the board, it successfully solves certain test cases that were
-previously unsolvable. The detailed results are presented in the accompanying
-tables.
+previously unsolvable. 
 
 \subsection{RQ2: Effectiveness of the Iteration Time \text{Heu}ristic}
 To analyze the effectiveness of the iteration time heuristic, we will evaluate
@@ -154,7 +146,7 @@ used the following values: $w = 1.7$, $P(0) = 1000$, and $\lambda = 0.96$. The
 value $w = 1.7$ was chosen based on the intuition of how much the number of
 traversable states would increase, although in reality, we observed this factor
 to be closer to the 1.0 to 1.1 range. For the forgetting factor, $\lambda$, we
-chose a middle-ground value to allow the algorithm to be more flexible when the
+chose a middle ground value to allow the algorithm to be more flexible when the
 behavior of the CEGAR loop changes abruptly. We set a high initial covariance
 of $P(0) = 1000$ because we have no prior information about the algorithm's
 behavior at the beginning and we want the algorithm to learn fast.
@@ -209,7 +201,7 @@ significant result.
 
 On the other hand, the timeout prediction algorithm performs flawlessly, with
 very high precision and specificity. Although the recall is somewhat lower,
-this could potentially be improved with a more fine-grained update of the
+this could potentially be improved with a more finegrained update of the
 heuristic during execution.
 
 One hurdle in obtaining these results is the necessity of running many types of
@@ -236,6 +228,6 @@ We established a robust and consistent measurement environment through the
 BenchExec framework, which leverages advanced Linux kernel features for
 reliable execution. Despite this, potential threats to precision remain.
 Uncontrolled environmental factors, such as temperature, and inherent
-non-determinism in tool execution can lead to minor variations in CPU time.
+nondeterminism in tool execution can lead to minor variations in CPU time.
 Furthermore, the risk of software bugs is amplified when algorithms are
 designed to cooperate.

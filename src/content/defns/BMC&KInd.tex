@@ -1,22 +1,29 @@
-\section{BMC \& KInd}
-The Bounded Model Checking (BMC) algorihtm has a vast implementatoin in todays verficaition therefore it
-can be tranlsted to be sloeved with BDD's, SAT/SMT or other methods. For our 
-current report wer are only interested in BMC and KInd using the the SAT/SMT.
+\section{BMC and K-Induction}
+\textit{Bounded Model Checking (BMC)}~\cite{BMCBDD} is a widely implemented algorithm in
+today's verification landscape. It translates the verification problem into a
+formula that can be solved by various methods, including Binary Decision
+Diagrams (BDDs) or \textit{SAT/SMT}~\cite{BMCBDD} solvers. For the purposes of this report,
+we are interested in BMC and \textit{K-Induction}~\cite{KINDfirst,KINDFormula}, specifically when using
+SAT/SMT solvers.
 
-First lets define Transtion System.
-\begin{definition}[Transition System]
+First, let us define a Transition System.
+
+\begin{definition}[Transition System~\cite{BMCBDD}]
 A transition system $M$ is a tuple $M = (S, I, T)$ where:
 \begin{enumerate}
-    \item $S$ is the set of States. All the configuration the system can be in.
-    \item $I \subseteq S$ is the set of Initial States. The Initial Stetes the system is in. 
-    \item $T \subseteq S \times S$ is the Transition Relation. If $(s, s') \in  T$ that 
-    implies that the system can transition to $s'$ from $s$.
+    \item $S$ is the set of states, representing all the configurations the
+      system can be in.
+    \item $I \subseteq S$ is the set of initial states.
+    \item $T \subseteq S \times S$ is the transition relation. If $(s, s') \in
+      T$, it implies that the system can transition from state $s$ to $s'$.
 \end{enumerate}
 \end{definition}
-The system here for us is the Program. And the states are just FOL expressions 
-of program varibles with the locations in the program.
 
-\begin{definition}[BMC Query]
+In our context, the \textit{system} is the program under analysis. The
+\textit{states} are represented as First-Order Logic (FOL) expressions over
+program variables, combined with the locations in the program.
+
+\begin{definition}[BMC Query~\cite{BMCBDD}]
 Let $M = (S, I, T)$ be a Transition System.
 Let $\mathbf{P}(s)$ be a formula representing all states satisfying a safety property, 
 and let $k \in \mathbb{Z}^+$ be the time bound.
@@ -27,30 +34,33 @@ $$\mathbf{\Phi}_k = \mathbf{I}(s_1) \land \bigwedge_{i=1}^{k-1} \mathbf{T}(s_i, 
 
 \end{definition}
 
-If $\mathbf{\Phi}_k$ is satiffied that mean that there exists path of length
-$k$ or less that violates the safety property $\mathbf{P}$ else the progrtam 
-is safe for the bound k.
-To put it simple BMC just check all the path of length k or less in the program 
-if there is any path that leadas to erros. It can 
-be clearly seen that this BMC is complete to only a bound k.
+If $\mathbf{\Phi}_k$ is satisfied, it means that there exists a path of length
+$k$ or less that violates the safety property $\mathbf{P}$. Otherwise, the
+program is safe up to the bound $k$. To put it simply, BMC checks all execution
+paths of length $k$ or less to see if any of them lead to an error. It is clear
+that BMC is only complete up to the given bound $k$, a property often referred
+to as \textit{bounded completeness}.
 
-For a conctrete example lets suppose we have a CFA, we are keeping 
-track of concrete state (explict value stes for all varibles and the location).
-So our transtion system is jutst 
-$M=(S, I, T) \text{ where } S = L \times \{ s \mid s : V \to D_v \cup \{ \top_{dv}, \perp_{dv} \} \}, \ I = \{ (l_{\text{start}}, s_{\text{init}}) \mid s_{\text{init}}(v) = \top_{dv} \}, \ T = \{ ((l, s), (l', s')) \in S \times S \mid \exists (l ,op, l') \in E_{CFA} \land s' \neq \perp \}$
-we chose a bound of $k=3$ to unroll CFA. The frist 
-transtion will be taken by the \texttt{uchar i=1} so we ill have 2 transtions 
-left to unrol the loop. 
-Figure \ref{CFAUnroll} shows the CFA left and the CFA 
-after being unrolled. The property we want to check is 
-$P(S = (l, s)) = (\text{loc} \neq \text{err})$.
-The transtion relatoin si defined in such a way that the transtions which 
-$\perp$ make the stae the botom state are removed. For example all the 
-transtion from $l_1$ to $l_2$ where the assumtion is $i\neq0$ is not met.
-This just tell that 
-the transtion relation check if i satisfies the asssumtions if no 
-then doest include tha transtoin in the relations.
-The BMC query is: 
+For a concrete example, let's suppose we have a CFA, and we are keeping track of the concrete state (explicit value states for all variables and the current location). Our transition system is defined as:
+$M=(S, I, T)$ where
+$S = L \times \{ s \mid s : V \to D_v \cup \{ \top_{dv}, \perp_{dv} \} \}$,
+$I = \{ (l_{\text{start}}, s_{\text{init}}) \mid s_{\text{init}}(v) = \top_{dv} \}$,
+$T = \{ ((l, s), (l', s')) \in S \times S \mid \exists (l ,op, l') \in E_{CFA} \land s' \neq \perp \}$
+
+Let's choose a bound of $k=3$ to unroll the CFA. The first transition will be
+taken by the statement \texttt{uchar i=1}, so we will have two transitions left
+to unroll the loop. Figure \ref{CFAUnroll} shows the original CFA on the left
+and the unrolled CFA on the right. The property we want to check is $P(S = (l,
+s)) = (l \neq l_{\text{err}})$.
+
+The transition relation $T$ is defined in such a way that transitions leading
+to a bottom state ($\perp$) are pruned. For example, any transition from $l_1$
+to $l_2$ where the assumption $i \neq 0$ is not met would be excluded. This
+means the transition relation effectively checks if the current state satisfies
+the assumptions on an edge; if not, that transition is not included in the
+relation.
+
+The BMC query is:
 
 \begin{align*}
 \mathbf{\Phi}_4 = &
@@ -75,42 +85,40 @@ The BMC query is:
 
 \input{figures/CFAUnrolled.tex}
 
-The BMC woudl conldue that the progharm is corret beacues our bound is $k=4$. 
-For the bmc to find the error we woudl need a bond of k=11, because assert 
-check for i<10 so we would need to unrol 10 times.
+The BMC would conclude that the program is correct because our bound is only
+$k=4$. To find the error, BMC would require a bound of at least $k=11$, since
+the loop must be unrolled 10 times to violate the assertion `i<10`.
 
-To fix the incompleted of BMC several soltoin are propused as Kind and IMC. 
-Kind is nothing more then just an extesntion of BMC. Classis Spli-Case Kind 
-is perfomed in two steps the Base Case whcih is just a BMC quary with bound k. 
-and the step case where we perfomr induction. 
+To address the \textit{incompleteness} of BMC, several solutions have been
+proposed, such as K-Induction and IMC. K-Induction is an extension of BMC. The
+classic Split-Case K-Induction algorithm is performed in two steps: the
+\textit{Base Case}, which is a standard BMC query with a bound $k$, and the
+\textit{Step Case}, where induction is performed.
 
-\begin{definition}[K-Induction Queries]
-Let $M = (S, I, T)$ be a Transition System.
-Let $\mathbf{P}(s)$ be a formula representing all states satisfying a safety property, 
-and let $k \in \mathbb{Z}^+$ be the time bound.
-
-To perform K-Induction, we perform two steps. 
+\begin{definition}[K-Induction Queries~\cite{KINDFormula}]
+Let $M = (S, I, T)$ be a Transition System, let $\mathbf{P}(s)$ be a formula representing the safety property, and let $k \in \mathbb{Z}^+$ be the bound. K-Induction is performed in two steps:
 \begin{enumerate}
-    \item \textbf{Base Step:} Check that there does not exits any paths with size less then k that lead to and error, therefor we check if BMC formula is unsatisfiable.
+    \item \textbf{Base Step:} Check that no paths of length $k$ or less lead to an error. This is done by checking if the following BMC formula is \textbf{unsatisfiable}.
     $$\mathbf{\Phi}_k = \mathbf{I}(s_1) \land \bigwedge_{i=1}^{k-1} \mathbf{T}(s_i, s_{i+1}) \land \bigvee_{i=1}^{k} \overline{\mathbf{P}(s_i)}$$
-    \item \textbf{Inductive Step:} Check if the property is inductive for any path of length $k$. 
-    This cam be done by checking that the following formula is \textbf{unsatisfiable}.
+    \item \textbf{Inductive Step:} Check if the property is inductive for any path of length $k$. This can be done by checking that the following formula is \textbf{unsatisfiable}.
     $$\mathbf{\Psi}_k = \left( \bigwedge_{i=1}^{k} \mathbf{T}(s_i, s_{i+1}) \right) \land \left( \bigwedge_{i=1}^{k} \mathbf{P}(s_i) \right) \land \overline{\mathbf{P}(s_{k+1})}$$
 \end{enumerate}
-If the Base Step is unsatisfiable up to bound $k$ and the Inductive Step is also unsatisfiable for bound $k$, the property $\mathbf{P}$ is proven to be an invariant of the system.
+If the Base Step formula is unsatisfiable up to bound $k$ and the Inductive
+  Step formula is also unsatisfiable for the same bound $k$, the property
+  $\mathbf{P}$ is proven to be an invariant of the system.
 \end{definition}
 
-A better way to expling the Induction step is to rearange the formula as shown below.
+To better explain the Inductive Step, the formula can be rearranged as follows:
 $$
-\mathbf{\Psi}_k = \underbrace{\mathbf{P}(s_1) \land \mathbf{T}(s_1, s_2) \land \dots \land \mathbf{P}(s_k)}_{\text{Part 1: The Hypothesis}} \land \underbrace{\mathbf{T}(s_k, s_{k+1})}_{\text{Part 2: The Next Step}} \land \underbrace{\overline{\mathbf{P}(s_{k+1})}}_{\text{Part 3: The Contradiction}}
+\mathbf{\Psi}_k = \underbrace{\mathbf{P}(s_1) \land \dots \land \mathbf{P}(s_k) \land \bigwedge_{i=1}^{k-1} \mathbf{T}(s_i, s_i+1)}_{\text{Part 1: The Hypothesis}} \land \underbrace{\mathbf{T}(s_k, s_{k+1})}_{\text{Part 2: The Next Step}} \land \underbrace{\overline{\mathbf{P}(s_{k+1})}}_{\text{Part 3: The Contradiction}}
 $$
 
-The intuition behind K-Induction is that the bigger the bound (the more you unroll) 
-the more context ans a stronger set of assumtions (the hypothesis) so proving 
-the inductoin step becomes easier.
+The intuition behind K-Induction is that a larger bound $k$ provides more
+\textit{context}. This results in a stronger set of \textit{assumptions} for
+the hypothesis, which can make it easier to prove the inductive step.
 
-For the example in fig \ref{CFAUnroll} the Inductive Step (excluding all statement 
-that evalute to flase exept the one with $loc_c = err$)query woud be:
+For the example in Figure \ref{CFAUnroll}, the Inductive Step query would be as
+follows:
 
 \begin{align*}
 \mathbf{\Psi}_k = & 
@@ -122,12 +130,12 @@ that evalute to flase exept the one with $loc_c = err$)query woud be:
   \left(
       \begin{array}{@{}l@{}}
       % Loop continues
-      \text{loc}_k=\ell_1 \land i_k \neq 0 \land \text{loc}_{k+1} := \ell_1  \land i_{k+1}:=i_k+1 \\[0.8em]
+      \text{loc}_k=\ell_1 \land i_k \neq 0 \land \text{loc}_{k+1} = \ell_1  \land i_{k+1}=i_k+1 \\[0.8em]
       % Loop exits, assertion PASSES
-      \lor\ \text{loc}_k=\ell_1 \land i_k = 0 \land i_k < 10 \land \text{loc}_{k+1} := \ell_{\text{ret}} \\[0.8em]
+      \lor\ \text{loc}_k=\ell_1 \land i_k = 0 \land i_k < 10 \land \text{loc}_{k+1} = \ell_{\text{ret}} \\[0.8em]
       % Loop exits, assertion FAILS
       \lor\ 
-      \underbrace{\text{loc}_k=\ell_1 \land i_k = 0 \land i_k \ge 10 \land \text{loc}_{k+1} := \ell_{\text{err}}}_{\text{evaluates to false}} \\[0.8em]
+      \underbrace{\text{loc}_k=\ell_1 \land i_k = 0 \land i_k \ge 10 \land \text{loc}_{k+1} = \ell_{\text{err}}}_{\text{evaluates to false}} \\[0.8em]
       \end{array}
       \right)
 }_{\mathclap{\mathbf{T}(s_k, s_{k+1})}} \\[1.5em]
@@ -135,20 +143,17 @@ that evalute to flase exept the one with $loc_c = err$)query woud be:
 \land & \underbrace{(\text{loc}_{k+1} = \ell_\text{err})}_{\mathclap{\overline{\mathbf{P}(s_{k+1})}}}
 \end{align*}
 
-
-
-In the k-induction step, the initial state formula $I(s_1)$ is omitted.
+In the K-Induction step, the initial state formula $I(s_1)$ is omitted.
 Consequently, we cannot make any assumptions about the starting values of the
 state variables, such as $i_1$.
-It can be seen here that by not including the initial state $I(s_1)$, we are
-searching not for properties of specific paths, but for general properties of
-the system's transitions. We are looking for invariants. The query
-$\mathbf{\Psi}_4$ above is unsatisfiable because all clauses that lead to a
-state $\text{loc}_i = \text{err}$ require a condition of the form $(i_{i-1} = 0
-\land i_{i-1} \geq 10)$. This conjunction is a logical contradiction. Since the
-final part of the query asserts that $\text{loc}_5 = \text{err}$, which is only
-possible via a transition that contains this contradiction, the entire formula
-cannot be satisfied.
 
-
-
+By not including the initial state, we shift the focus from properties of
+specific paths to general properties of the system's transitions; we are
+searching for \textit{invariants}. The query $\mathbf{\Psi}_k$ is unsatisfiable
+because the only transition that leads to the error location requires the
+condition $(i_k = 0 \land i_k \ge 10)$. This conjunction is a logical
+contradiction. 
+Since reaching $\text{loc}_{k+1} = \ell_\text{err}$ is only possible via a
+transition that contains this logical contradiction, the entire formula is
+unsatisfiable. Assuming the base case also holds, we can therefore conclude
+that the program is safe.

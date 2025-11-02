@@ -1,35 +1,35 @@
-It can also be the oposite where the CEGAR predicate abstracion fails while 
-k-induciont sussceeds to verify the program.
+It is possible that CEGAR predicate abstraction
+fails while k-induction succeeds in verifying a program.
+We process to showing such an examle.
+
+
+The program above emulates acquiring and releasing many locks in parallel. It
+first enters a phase where it conditionally acquires the locks and then a
+second phase where it releases them. The nondeterministic value $p_i$
+determines whether the lock $lk_i$ is acquired. Predicate abstraction will find
+abstract counterexamples to the error assertions. Along these paths, it will
+traverse the branches where a lock is taken (e.g., $p_i \neq 0$ and $lk_i$ is
+set to 1). Since these are not real errors, the refiner will identify the
+counterexamples as \textit{spurious}. Consequently, the precision will be
+updated to include predicates such as $p_i=0$ and $lk_i=1$. After the analysis
+has found all such spurious counterexamples, the precision set might look like
+this:
+$$ \Pi = \{lk_1=1, p_1=0, lk_2=1, p_2=0, \dots , lk_n=1, p_n=0\} $$
+With this refined precision, the abstraction must explore the state space to
+prove safety. This becomes a problem for predicate abstraction because each
+$p_i$ is nondeterministic. The analysis must consider all combinations of the
+predicates for each lock. This implies checking $2^n$ permutations for $n$
+locks, resulting in an exponential complexity and a \textit{state space
+explosion}.
 
 \input{figures/YesKIndNoPred.tex}
 
-Above is a program emulating many locks in parallel. The program first locks
-the locks and then releases them in the other phase. The nondeterministic value
-$p_i$ indicates whether $\text{loc}_i$ would be locked. Predicate abstraction
-will find counterexamples to the errors. During these paths, it will pass the
-$p_i \neq 0$ and $lk_i \neq 1$ branching. Since the errors are not real errors,
-the refiner will yield a spurious answer, and the precision will be updated to
-include $p_i = 0$ (as $p_i$ is encountered first near the start of the
-counterexample) and later $l_i = 0$. After the abstraction has found all these
-spurious counterexamples, the precision would look like this:
-$$\Pi = \{lk_1=1, p_1=0, lk_2=1, p_2=0, \dots , lk_n=1, p_n=0\}$$
-With this precision, predicate abstraction would not find a spurious
-counterexample, so the abstraction will try to prove that the program is safe
-by exploring the necessary state space. This is a problem for predicate
-abstraction because $p_i$ is nondeterministic, and the precision used for each
-$p_i$ is either $p_i = 0$ or $p_i \neq 0$. This implies that we have to check
-the permutations of $n$ variables, which is $2^n$, resulting in an exponential
-complexity.
-
-In the other hand K-Indcution exels in verifiing the program 
-becuase all locks are set to zero in teh beginning of every 
-loop which is a big help loop invariant for the k-induction.
-All the locks are independed from each other so the clases 
-in the SMT induciotn step query are indepenetn ans easy 
-exploitable by the SMT solver.
-Below the smt induciton step query is shown  
-with empheses beingina realease node of the lock. 
-
+On the other hand, \textit{K-Induction} excels at verifying this program. This
+is because all locks are \textit{independent} of one another. As a result, the
+clauses generated in the SMT induction step query are also independent, a
+structure that is easily exploited by modern \textit{SMT solvers}. Below, the
+SMT induction step query is shown, with an emphasis on the state within a
+release node of a lock.
 
 \begin{align*}
 \mathbf{\Psi}_k = & 
@@ -57,9 +57,11 @@ with empheses beingina realease node of the lock.
 \land & \underbrace{\left(\text{loc}_{k+1} = \ell_{\text{err}}\right)}_{\mathclap{\overline{\mathbf{P}(s_{k+1})}}}
 \end{align*}
 
-No matter how the SMT solver tries to assign values to the variables
-$p$, it will not be able to satisfy the query because the condition
-$p_{j,k} \neq 0$ and $l_{k,j} \neq 1$ cannot both be true
-simultaneously, which causes the expressions containing $l_{\text{err}}$ to
-evaluate to false.
+The SMT solver will be unable to find a satisfying assignment for the query.
+This is because for any arbitrary path of length $k$, the program's logic
+encoded in the transition relations implies that if execution reaches the
+release point for lock $j$ where $p_j \neq 0$, then the state must be such that
+$lk_j = 1$. This directly contradicts the condition required to trigger the
+error, namely $lk_j \neq 1$. Consequently, the part of the formula modeling a
+transition to an error state becomes unsatisfiable.
 

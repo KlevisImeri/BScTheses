@@ -1,34 +1,37 @@
-\chapter{Conclustion}
+\chapter{Conclusion}
 
-\subsection{FutureWork}
-- We have to perform more text 
-- We have to alos create timeout herustios which are more clever.
-amd tale into the caoudn how the invations may have been generated.
+\subsection{Summary}
+In this work, we explored two main contributions to enhance sequential
+algorithm portfolios in software verification. First, we proposed a simple yet
+effective method for transferring partial results by extracting location
+invariants from an incomplete CEGAR run and injecting them as assumptions into
+the XCFA for a subsequent algorithm. Our evaluation demonstrated that while
+this technique did not yield a broad performance increase across all
+benchmarks, it was capable of solving a number of challenging verification
+tasks that were unsolvable by the standalone algorithms.
 
-- We extract the invariants but we dont filter which ones 
-are good or bad or which ones would be benififcal for the 
-next algorihthm this needs more analyses here.
-Try to only pass the loop invarints
+Second, we introduced a novel online heuristic, based on a one dimensional
+Recursive Least Squares predictor, to forecast timeouts in CEGAR. The heuristic
+achieved high precision and specificity, proving reliable in its predictions.
+However, its recall indicated room for improvement. This was primarily due to
+the heuristic being updated only at the end of each CEGAR iteration. Overall,
+our proposed heuristic and model reached an F1 score of approximately 77\%.
 
-- Cleverly search only reagons where the current algorithms is good 
-and extract those invariants and give it to th next algorithm which 
-fial in these ragon of code.
+\subsection{Future Work}
+Building on the foundation of this research, several promising directions for future work have been identified:
+\begin{itemize}
+    \item \textbf{Extensive Evaluation:} A more comprehensive evaluation on a wider range of benchmarks is necessary to better assess the generalizability of our findings and the robustness of the proposed techniques.
 
-- Currently we only inject the invariants in the XCFA and give them 
-to the next algortim, but what about injectoin them cleverly inside 
-the next algoritm itself. CITE INjection paper to KIND
+    \item \textbf{Enhanced Heuristics:} The timeout prediction heuristic could be significantly improved. This includes extending the one dimensional RLS predictor to a multidimensional model that incorporates more features, such as the complexity of the invariants being generated, to make more informed predictions.
 
-- Instead of inside partial resutls we can product wintess 2.0 and pass
-the partial resutls to another Fremework Verficaiotn program completely
-which is better at a specific aglrotihm
+    \item \textbf{Invariant Filtering:} Currently, all derived invariants are transferred. A crucial area for future research is the development of filtering mechanisms to select only the most beneficial invariants, such as loop invariants, to pass to the subsequent algorithm. This would reduce noise and focus the next stage's analysis.
 
-- Better stoping heuristics
+    \item \textbf{Targeted Cooperation:} Instead of a global extraction, a more targeted approach could be developed. This would involve identifying regions of the code where the first algorithm excels, extracting invariants specifically from those regions, and passing them to a second algorithm known to struggle with those particular code structures.
 
-- We only use RLS Predictor 1D but we can include more features.
+    \item \textbf{Deeper Algorithm Integration:} Our current method injects
+    invariants at the XCFA level. A more powerful technique would be to inject
+    these invariants directly into the internal workings of the subsequent
+    algorithm, for example, by providing them as initial lemmas to K-Induction.
 
-Okay just to tell
-
-    I just saw that I unroll with the next precision
-
-I just saw that i should check the counterexampleand decite to urnoll or refine
-cause i refine then I unroll again. I use so much time for no reason
+    \item \textbf{Inter-Tool Cooperation:} To broaden the applicability of our work, we plan to support standard exchange formats like Witness 2.0. This would enable passing partial results not just between algorithms within \toolTheta, but also to entirely different verification frameworks, leveraging the strengths of the wider verification ecosystem.
+\end{itemize}

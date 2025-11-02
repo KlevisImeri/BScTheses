@@ -1,12 +1,21 @@
-```ai 
-For the latex text above:
+```ai
+For the latex text below:
 - fix the structure
-- correct any spelling error
-- paraphraze it just a bit to make it sound nicer but please keep everything that is said as it is
-- write it in latex in a code block so i can copy it
-- please write only the latex as output. Dont give me any other sugesstion.
-- done use any subsections or chapetrs or document headline they are already made
-- Done use \[ \] pelae use the $ or the $$.
+- correct any spelling errors
+- paraphrase it slightly to improve the flow, while keeping all the original meaning but 
+- do not paraphrase the definitions just correct any spelling  on them
+- write it in LaTeX inside a code block so I can copy it
+- write only the LaTeX as output, with no extra suggestions
+- do not use any subsections, chapters, or document headlines (they are already present)
+- do not use \[ \]; use $ or $$ instead
+- ensure that important words in long paragraphs are in \textit{}
+- do not use italics in definitions or mathematical formulas
+- if there is a math formula remove the number that are put on the right 
+as label
+- do not add "fig:" to labels when referring to a picture
+- replace all instances of pRes with \text{text{pRes}}
+- replace all instances of Heu with \text{text{Heu}}
+- don't use & instead of and.
 ```
 
 ```ai 

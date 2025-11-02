@@ -1,42 +1,37 @@
-\section{Portfolios} \ref{Portfolio&Cooperation}
-No single algorithm is the best for verifying programs, as each possesses its
-own strengths and weaknesses.
-As a result, to exploit these straings we combines differnt algorihtms into
-Portfolios. Portfolio is a black box model that means that an algorihtm should 
-not know about the other algorihtm for it to run. In other words we are just 
-choosing algorhtms and either putting them in parall or sequencial.
-Another part in portfoiliop is given where the batch fails it can 
-chose which other the next batch should run. For example if you 
-have state exlocion in epxlisite state maybe its a good idea to try 
-predicate abstracion or if you have some solver error myabe is 
-good to try KInd.
-You can run several algorithms in parallel batches and then run the baches sequencial.
-Figure \ref{GeneralPortfolio} shows a picture of a generick protfolio.
+\section{Portfolios} \label{portfolio}
+No single algorithm is best for verifying all programs, as each possesses its
+own strengths and weaknesses. Consequently, to exploit these individual
+strengths, different algorithms are often combined into \textit{portfolios}~\cite{PortfolioBig, Portfolio&Cooperation}. A
+portfolio is typically a \textit{black box model}, meaning that the individual
+algorithms do not need to be aware of one another to operate within the
+framework. Essentially, algorithms are selected and arranged to run either in
+\textit{parallel} or \textit{sequentially}~\cite{PortfolioBig, Portfolio&Cooperation}.
+
+An important feature of a portfolio is its ability to handle failures. If one
+algorithm (or batch of algorithms) fails, the portfolio can decide which one to
+execute next. For example, if an explicit state model checker encounters a
+state space explosion, it might be beneficial to switch to predicate
+abstraction. Similarly, if a solver error occurs, it could be a good strategy
+to try K-Induction.
+
+In the literature, it is common to run several algorithms in parallel batches,
+and then execute these batches sequentially. Figure \ref{GenericPortfolio}
+shows a generic portfolio structure.
+
 \input{figures/GenericPortfolio.tex}
-In this repoert we will only contain sequencial portfolios. 
-Figrue \ref{ConcretePortfolios} shows a concreate only sequencial portfolio where 
-the next portfolio is chosen if anything bad habbend. In other workd 
-if you can any exptions you will chose that portfolio.
+
+In this report, we will focus exclusively on sequential portfolios. Figure
+\ref{ConcretePortfolios} illustrates a concrete, purely sequential portfolio
+where the next algorithm is chosen if any error occurs in the current one. In
+other words, if an exception is thrown, the portfolio proceeds to the next
+configured algorithm.
 
 \myfig[H]
 {0.8\linewidth}
 {figures/ConcretePortfolios.pdf}
-{Three concrete portfolios are shown, each containing one
-algorithm. Portfolio 1 is Predicate Abstraction to Explicit-State
-$K$-Induction, and the first portfolio is a combination of
-explicit-state state predication abstraction and $K$-induction.}
+{Examples of concrete sequential portfolios. One portfolio switches from Predicate Abstraction to K-Induction, while another switches from Explicit Value Abstraction to K-Induction upon failure.}
 {ConcretePortfolios}
 
-%
-% \myfig
-% {1.0\linewidth}
-% {figures/ConcretePortfolio.pdf}
-% {Schema of a Counterexample-Guided Abstraction Refinement (CEGAR) algorithm using ARG}
-% {CEGARSchema}
-%
-
-A portfolio stops 
-
-
-
+A portfolio terminates as soon as any of its algorithms successfully verifies
+the program. It fails only if all configured algorithms fail to do so.
 

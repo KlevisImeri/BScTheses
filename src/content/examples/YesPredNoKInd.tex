@@ -1,26 +1,27 @@
-Figure \ref{YesPredNoKInd} presents an example
-program where CEGAR predicate abstraction performs extremely well, while
-$k$-induction is unsuccessful.
+Figure \ref{YesPredNoKInd} presents an example program that is easily verified
+by CEGAR with predicate abstraction, but proves difficult for $k$-induction.
 
 \input{figures/YesPredNoKInd.tex}
 
-In this program, if $n$ is positive, the loop calculates the sum by repeatedly
-adding 2 exactly $n$ times, such that $sn=2n$. If $n$ is negative, $sn$ remains
-0. To verify this, the algorithm must recognize that the loop invariant
-$sn=2(i-1)$ holds, and that upon loop exit, $i=n+1$. This then yields the final
-state $sn=2((n+1)-1)$.
+In this program, if the input $n$ is positive, the loop calculates the sum by
+adding 2 exactly $n$ times, resulting in $sn=2n$. If $n$ is not positive, $sn$
+remains 0. To prove the assertion correct, a verifier must discover the loop
+invariant $sn=2(i-1)$ and recognize that upon loop exit, $i=n+1$. Combining
+these facts confirms the post condition $sn=2n$.
 
-In contrast, for CEGAR predicate abstraction, this verification task would be
-straightforward. The refinement step would quickly find the necessary precision
-in the form of predicates such as $sn \le 2(i-1)$, $sn \ge 2(i-1)$, $i \ge
-n+1$, and $i \le n+1$. In other words, the abstraction mechanism in predicate
-abstraction is well-suited to identifying infeasible paths corresponding to
-spurious counterexamples.
+For CEGAR with predicate abstraction, this task is straightforward. The
+\textit{refinement} step would quickly discover the necessary predicates, such
+as $sn = 2(i-1)$, to form the required precision. The abstraction
+mechanism is well suited for identifying and eliminating the infeasible paths
+corresponding to spurious counterexamples.
 
-Conversely, this problem is challenging for $k$-induction. The program's
-structure is similar to the example shown in Figure \ref{CFAUnroll}. Therefore,
-even the structure of the step-case query is very similar; only the assumption
-on the transition condition is different.
+Conversely, this problem is challenging for \textit{$k$-induction}. The
+structure of the program is similar to the one shown in Figure \ref{CFAUnroll}.
+Consequently, the structure of the inductive step query is also very similar,
+with the primary difference being the assumption on the loop's transition
+condition. As with the previous example, the \textit{local} nature of the
+inductive step prevents it from using the initial conditions of the variables
+to prove the property.
 
 \begin{align*}
 \mathbf{\Psi}_k = & 
@@ -44,25 +45,25 @@ on the transition condition is different.
 \land & \underbrace{(\text{loc}_{k+1} = \ell_\text{err})}_{\mathclap{\overline{\mathbf{P}(s_{k+1})}}}
 \end{align*}
 
-The condition for reaching the error state would be $i_{k+1}>n \land sn_{k+1}
+The condition for reaching the error state would be $i_{k+1} > n \land sn_{k+1}
 \ne 2n \land sn_{k+1} \ne 0$, where $k$ is the bound on the unrolled path
 length.
 
-When examining our query for a bounded $k$, such as $k \le 255$ (e.g., up to
-$\text{max\_uchar}$), the SMT solver can easily find a satisfying initial
-assignment for $i$ and $n$ that makes the exit condition $i_k > n$ satisfiable.
-This can be readily achieved, for instance, by setting $i_0=1$ and $n_0=k-1$ in
-the initial state.
+When examining the inductive step query for a given bound $k$ (e.g., $k \le
+255$, the maximum value of an unsigned char), the SMT solver can easily find a
+model that satisfies the loop exit condition, $i_k > n$. This is readily
+achieved because, in the inductive step, the state at the beginning of the path
+is not constrained by the program's initial state. The solver is free to
+choose, for instance, a starting state for the sequence where $i_1=1$ and
+$n=k-1$.
 
 The second part of the condition is $sn_{k+1} \ne 2n$. By unrolling the loop
-$k$ times, the $k$-induction SMT solver can establish the relation 
-$sn_{k+1} =sn_k+2 = (sn_{k-1}+2)+2=\dots = sn_{1} + 2k$ 
-(where $sn_{1}$ is the value of $sn$ at the beginning). However, $sn_{1}$ is treated as a free variable in the step-case
-query because $k$-induction is designed to prove the property is an invariant
-for all paths of length $k$, regardless of the initial state. In other words,
-the transition relation alone does not guarantee the required invariant
-$sn=2n$.
-
-
-
-
+$k$ times, the SMT solver can establish the relation $sn_{k+1} = sn_k+2 = \dots
+= sn_{1} + 2k$, where $sn_{1}$ is the value of $sn$ at the beginning of the
+$k$-step sequence. However, $sn_{1}$ is treated as a \textit{free variable} in
+the inductive step query. This is a fundamental aspect of k-induction, which is
+designed to prove that a property is an invariant for \textit{all} paths of
+length $k$, regardless of the initial state. Since the program's initial state
+(where $sn$ is initialized to 0) is not part of the query, the transition
+relation alone does not guarantee the required invariant $sn=2n$. The solver
+can therefore find a counterexample, causing the inductive step to fail.

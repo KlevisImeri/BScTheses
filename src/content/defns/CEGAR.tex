@@ -1,24 +1,29 @@
 \section{CEGAR}\label{CEGAR}
 
-There are a diverse number or model checking algorithms. One of the most well
-known in the literature is \emph{Counterexample-Guided Abstraction Refinement (CEGAR)}
-\cite{CEGAR}. CEGAR has two phazes int the algorithm. 
+There are a diverse number of model checking algorithms. One of the most
+well-known in the literature is \textit{Counterexample-Guided Abstraction
+Refinement (CEGAR)}~\cite{CEGAR,HajduCegar}. The CEGAR algorithm consists of two main
+phases that are executed iteratively.
 
-- The first phaze is \emph{Abstraction} where the abstract recheability grapth arg is
-expeneded affectly exploring states until the error state is found in the
-abstract domain given defined by the current precision and transfer. If no
-error state is found then the program is found to be safe, otherwise we
-continue to the secound phaze. The directed Path betwen ARG nodes are called
-\emph{abstract trace}. If the directed path is betwen the Inicail Arg node to
-the error stae then it is called an \emph{abstract conterexample}. 
+\begin{itemize}
+    \item \textbf{Abstraction:} In the first phase, the \textit{abstract
+    reachability graph} (ARG)~\cite{ARG} is expanded by effectively exploring states until
+    an error state is found in the abstract domain, which is defined by the
+    current precision. If no error state is reachable, the program is deemed
+    safe. Otherwise, we proceed to the second phase. A directed path between
+    ARG nodes is called an \textit{abstract trace}. If this path leads from the
+    initial ARG node to an error state, it is called an \textit{abstract
+    counterexample}.
 
-- The second phaze is Refinement where the the refiner checks if the current
-abstract conterexample found error state is fesable, in other words because you
-are using the abstract domain and not the concreate real states we have to
-check that that the abstract conterexample is \emph{concreate conterexample} If
-the refiner finds the our conterexample is concrete then we found the program
-to be unsafe otherwise we have a spurios conter example. We refine the
-precision and prune the ARG so it is ready for the next Abstraction phaze. 
+    \item \textbf{Refinement:} In the second phase, the refiner checks if the
+    current \textit{abstract counterexample} is feasible. Since the analysis
+    operates in an abstract domain, we must check if the abstract path
+    corresponds to a \textit{concrete counterexample}. If the refiner confirms
+    that the counterexample is concrete, the program is proven to be unsafe.
+    Otherwise, the counterexample is considered \textit{spurious}. In this
+    case, we refine the precision and prune the ARG to prepare it for the next
+    Abstraction phase.
+\end{itemize}
 
 \myfig
 {1.0\linewidth}
@@ -26,14 +31,16 @@ precision and prune the ARG so it is ready for the next Abstraction phaze.
 {Schema of a Counterexample-Guided Abstraction Refinement (CEGAR) algorithm using ARG}
 {CEGARSchema}
 
-The ide behind cegar is that the abstract domain of
-a less precise precision is smaller and can be search faster but a abstract
-conterexample can be \emph{spurious} (Not real/concreate) therefore we need to
-check this conterexample with refinement. We continue to refine the precision,
-which makes the abstract state larger larger and close to the concreate state.
-The CEGAR loop is run until the Abstraction step proves safety, we can not
-refine anymore, or  a concreate counter example if found. In Figure
-\ref{CEGARSchema} a genarl scheme of the CEGAR algorithm can be found.
+The idea behind CEGAR is that the abstract domain resulting from a coarser
+precision is smaller and can be searched faster. However, this may lead to an
+abstract counterexample being \textit{spurious} (i.e., not corresponding to a
+concrete execution path). Therefore, we need to check this counterexample
+during the refinement phase. The process continues by refining the precision,
+which makes the abstract state space larger and closer to the concrete state
+space. The CEGAR loop is run until the abstraction step proves safety, the
+precision cannot be refined any further, or a concrete counterexample is found.
+A general scheme of the CEGAR algorithm can be seen in Figure
+\ref{CEGARSchema}.
 
 \input{content/defns/Abstraction.tex}
 \input{content/defns/ARG.tex}

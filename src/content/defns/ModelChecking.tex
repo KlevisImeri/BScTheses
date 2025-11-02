@@ -1,14 +1,15 @@
 \section{Model Checking}
 
-\emph{Model checking} is a formal verification technique that systematically explores
-all possible \emph{states} and \emph{transitions} (the state space) of a \emph{formal model}
-(representation) of the system to determine if it satisfies a formally
-specified property~\cite{HandbookMC}~\cite{Akos}.
+\emph{Model checking} is a formal verification technique that systematically
+explores all possible \emph{states} and \emph{transitions} (the state space) of
+a \emph{formal model} of a system to determine if it satisfies a formally
+specified property~\cite{HandbookMC, Akos, SofwareModelChecking}.
 
-The simples and them most fundamental usages of model checking is in 
-\emph{Reachability Analysis}. In other words given a \emph{Safety Propety} it is 
-possible to reach the undesirble staes wher this poperty is violated.
-algorithm \ref{AlgReachability} is an example of a genarl model checking algorihtm for Reachability.
+A simple and fundamental usage off model checking is in
+\emph{Reachability Analysis}. In other words, given a \emph{safety property},
+the goal is to determine if it is possible to reach any undesirable states
+where this property is violated. Algorithm \ref{AlgReachability} presents a
+general model checking algorithm for reachability.
 
 \begin{algorithm}
 \caption{Model Checking for Safety Property (Reachability) $P$}
@@ -16,8 +17,10 @@ algorithm \ref{AlgReachability} is an example of a genarl model checking algorih
 \begin{algorithmic}[1]
   \State Define $E :=$ the set of states that violate property $P$ (the error states).
   \State Let $Q :=$ the set of initial states.
-  \State Let $\text{Tran}(Q) :=$ the set of states reachable from $Q$ in a single step. 
-  \While{$Q \cap E = \emptyset$ and not all states visited}
+  \State Let $\text{Tran}(S) :=$ the set of states reachable in one step from any state in a set $S$.
+  \State Let $Q_{old} \gets \emptyset$
+  \While{$Q \neq Q_{old}$ and $Q \cap E = \emptyset$}
+    \State $Q_{old} \gets Q$
     \State $Q \gets Q \cup \text{Tran}(Q)$ \Comment{Expand $Q$ with newly reached states}
   \EndWhile
   \If{$Q \cap E \neq \emptyset$}
@@ -27,8 +30,6 @@ algorithm \ref{AlgReachability} is an example of a genarl model checking algorih
   \EndIf
 \end{algorithmic}
 \end{algorithm}
-
-
 
 % \begin{algorithm}
 % \caption{Model Checking Reachability}

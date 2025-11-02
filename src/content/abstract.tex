@@ -1,43 +1,48 @@
 \chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
 
 Software is an indispensable part of modern life, from smartphones to
-satellites, but this code inevitably contains bugs that require fixing.
-Software verification is the process of identifying these bugs in computer
-programs or formally demonstrating their absence. A powerful verification
-technique is model checking, which, given a formal model of a program and a
-desired property, systematically traverses the entire state space to determine
-whether the property holds.
+satellites, but such code inevitably contains bugs that require fixing.
+Software verification is the process of identifying bugs in computer programs
+or formally demonstrating their absence. A powerful verification technique is
+model checking, which, given a formal model of a program and a desired
+property, systematically traverses the entire state space to determine whether
+the property holds.
 
-The primary challenge in model checking is the state-space explosion, where the
-number of states can grow exponentially even in simple programs. To tackle
-this, a diverse range of algorithms are utilized, such as CEGAR
-(Counterexample-Guided Abstraction Refinement), BMC (Bounded Model Checking),
+The primary challenge in model checking is the state space explosion, where the
+number of states can grow exponentially even in simple programs. To tackle the
+problem, a diverse range of algorithms are utilized, such as CEGAR
+(Counterexample Guided Abstraction Refinement), BMC (Bounded Model Checking),
 and k-Induction. Each technique possesses distinct strengths and weaknesses,
 excelling at different types of program complexities (e.g., loops, large data
 domains). Consequently, no single model checking algorithm is optimal for all
 situations.
 
-To address this, strategies like algorithm portfolios have been proposed. A
-general approach to enhance these portfolios is cooperation, which involves
-sharing information between different algorithms. A common cooperation strategy
-is to use sequential portfolios: when an algorithm is deemed insufficient for a
-given problem, it is stopped, and its partial results are extracted and shared
-with the next algorithm in the sequence. However, the methods currently used to
-pass these partial results are often complex and present a significant
-implementation barrier. As a result, we propose a simple way to extract these
-variants from CEGAR algorithms and pass them to other algorithms using the
-Control Flow Automaton (CFA).
+To address the issue, strategies like algorithm portfolios have been proposed.
+A general approach to enhance algorithm portfolios is cooperation, which
+involves sharing information between different algorithms. A common cooperation
+strategy is to use sequential portfolios: when an algorithm is deemed
+insufficient for a given problem, it is stopped, and its partial results are
+extracted and shared with the next algorithm in the sequence. However, the
+methods currently used to pass partial results are often complex and present a
+significant implementation barrier. As a result, a simple way is proposed to
+extract invariants from CEGAR algorithms and pass them to other algorithms
+using the Control Flow Automaton (CFA).
 
 Furthermore, while much work has focused on cooperation, the criteria for
 stopping an algorithm are often just simple static time or memory limits.
 Although sophisticated offline AI models have been shown to perform well, they
-entail high inference costs and memory consumption. To overcome
-this, we propose a lightweight online algorithm to predict these timeouts with
-high accuracy but without the heavy overhead.
+entail high inference costs and memory consumption. To overcome such drawbacks,
+a lightweight online algorithm is proposed to predict timeouts with high
+accuracy but without the heavy overhead.
 
-I implement this heuristic in the Theta model checking framework, extending its
-existing portfolio capabilities to allow an algorithm to be stopped based on
-our predictive heuristic and to share partial results between algorithms. To
-evaluate this work, I designed and executed an experiment on the benchmark set
-of the International Software Verification Competition (SV-COMP), analyzing how
-effective the proposed heuristic is in practice.
+The proposed heuristic is implemented in the Theta model checking framework,
+extending its existing portfolio capabilities to allow an algorithm to be
+stopped based on the predictive heuristic and to share partial results between
+algorithms. To evaluate the approach, an experiment was designed and executed
+on the benchmark set of the International Software Verification Competition
+(SV-COMP), analyzing how effective the proposed heuristic is in practice. The
+evaluation demonstrates that the simple partial result transfer method can
+solve previously intractable problems. Furthermore, the lightweight online
+heuristic predicts algorithm timeouts with high accuracy, proving to be a
+viable alternative to resource intensive offline models.
+

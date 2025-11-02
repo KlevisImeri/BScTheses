@@ -1,106 +1,122 @@
 \chapter{Partial Results Transfer}
 
-In this chapter we will introduce Cooperation and then 
-explain some ways how cooperation can be done. Then 
-we give the problem statetmet and proced on telling 
-the solutoins explaing hwo to transfer partial resutls.
-This will be doen by explaning how the partial resutls are 
-tranfert and then Injected. At at the end we give a 
-better approach to stop the algorithms then just a time limit.
+In this chapter, we will introduce the concept of cooperation and explain some
+of the ways it can be implemented. We will then present the problem statement
+and proceed to detail our proposed solutions, explaining how to transfer
+partial results between algorithms. This will be done by describing how the
+partial results are extracted and subsequently injected. Finally, we will
+propose a more intelligent approach for algorithm termination than a simple
+time limit.
 
-\section{Copretion}
-As mentiond no algorhtms can solve all the specifities of a single Program.
-An approach to solving this problem has been through the sharing of
-information about the execution of one algorithm with the other, and vice
-versa, a strategy which is known as Cooperation. This shared information, which
-constitutes a partial result, can be a specific automaton, such as a General
-Intermediate Automaton (GIA) or an Assumption Automaton 
-(whicn constian the state space been successfully verified aby ussing assumption), 
-or it can be a witness that contains the derived invariants. Furthermore,
-Reducers have also become a
-very active research area in this field, specifically in regards to passing
-these partial results to tools that do not natively support full cooperation.
-Another very promising newly introduced method in this regard is Dynamic
-Program Splitting.
+\section{Cooperation}
+As mentioned, no single algorithm can solve all the specifics of every program.
+One approach to this problem is sharing information about the execution of one
+algorithm with another, a strategy known as \textit{Cooperation}~\cite{PortfolioBig, Portfolio&Cooperation}. This shared
+information, which constitutes a \textit{partial result}, can take various
+forms. It can be a specific automaton, such as a \textit{General Intermediate
+Automaton (GIA)}~\cite{GIA} or an \textit{Assumption Automaton}~\cite{CMC} (which contains the state
+space that has been successfully verified by using assumptions), or it can be a
+\textit{witness}~\cite{witness2, witness1} that contains derived invariants. Furthermore,
+\textit{Reducers}~\cite{Reducers} have become a very active research area in this field,
+specifically for passing these partial results to tools that do not natively
+support full cooperation. Another promising new method in this area is
+\textit{Dynamic Program Splitting}~\cite{Dynamic}.
 
 A critical challenge in cooperative algorithm portfolios is determining the
 optimal runtime for an algorithm before extracting its partial result and
-passing it to a subsequent algorithm. This is a hard problem because it
-necessitates indepth knowledge of the algorithms and the ability to predict
+passing it to a subsequent one. This is a challenging problem because it
+necessitates in depth knowledge of the algorithms and the ability to predict
 their future behavior. Solutions for predicting when an algorithm will not be
 able to finish its run, allowing for the extraction and transfer of partial
-results, have been proposed using pretrained AI models incorporating dynamic
-and static program parameters. However, this approach introduces several
-issues: the models tend to be overfitted to specific programs, querying the
-pre-trained model must occur during runtime, and carrying the pre-trained model
-itself in memory can consume significant memory space.
+results, have been proposed using pretrained AI models that incorporate
+dynamic and static program parameters~\cite{AiOfline}. However, this approach introduces
+several issues: the models tend to be overfitted to specific programs, querying
+the pretrained model must occur during runtime, and the pretrained model
+itself can consume significant memory.
 
 \section{Problem Statement}
 \begin{enumerate} 
-\item The concept of sequentially passing partial results
-within an algorithm portfolio to consequently reduce the runtime of the
-subsequent algorithm is well-documented in the literature. However, these
-methods are often quite complicated and implementation intensive. In this
-report, we present a simpler approach: extracting invariants (similar to
-witness construction) from a partially executed CEGAR run and injecting them
-into the XCFA of the next algorithm. 
+    \item The concept of sequentially passing partial results within an
+      algorithm portfolio to reduce the runtime of a subsequent algorithm is
+      well documented in the literature. However, these methods are often
+      complicated and implementation intensive. In this report, we present a
+      simpler approach: extracting invariants (similar to witness construction)
+      from a partially executed CEGAR run and injecting them into the XCFA of
+      the next algorithm. 
 
-\item While timeout prediction has been explored using pre-trained, offline AI
-models, there is no prior work on prediction using online models, which are lighter. In this
-paper, we propose an online prediction algorithm to forecast the timeout of
-CEGAR using Recursive Least Squares (RLS) algorithms. 
+    \item While timeout prediction has been explored using pre trained, offline
+      AI models, there has been no prior work on using lighter, online models
+      for this purpose. In this paper, we propose an online prediction
+      algorithm to forecast the timeout of a CEGAR based analysis using a
+      Recursive Least Squares (RLS) algorithm. 
 \end{enumerate}
 
-\section{CEGAR Versus KInduction}
-CEGAR is an algorihtm that look at specific abstracted paths globaly from start to error
-wile the k-incution is more a local algorithm where where we try to prove the properties
-of the transtion relation. 
-Some progblem CEGAR can have is that to prove safety it has to tranverse all the paths 
-of the ARG which when high precision is needed to to so can be very slow becase the number os states is very large. 
-This is the problem \ref{ex1}. A another problem is that the interpolation at refiment 
-connot inver good precisions.
-In the other sides the problem with KInd is that it only looks for invartions given 
-by the properties of the transfer relation. This implies that it does not take 
-any assumtions regarding the strating state of the varibles in the program, in other words
-k-induciont is local. This can 
-be a problem when the condition to the error holds only if we take into account the 
-starting state which CEGAR does by looking at every path. That is the case wit example \ref{ex2}.
-Another problme the plain k-incution has is that it has to unrol the loops so if you have nested 
-loops the enrolling is slow.
+\section{Analyzing CEGAR and K-Induction}
 
-\subsection{Example 1}\label{ex1}
-\input{content/examples/YesPredNoKInd}
-\subsection{Example 2}\label{ex2}
-\input{content/examples/YesKIndNoPred}
+CEGAR is an algorithm that analyzes specific abstracted paths
+\textit{globally}, from the initial state to a potential error state, while
+K-Induction is a more \textit{local} algorithm that attempts to prove
+properties based on the transition relation itself.
+
+A common problem for CEGAR is that proving safety requires it to traverse all
+paths in the ARG. When a high precision is necessary, this can be very slow due
+to the large number of states, a phenomenon known as \textit{state space
+explosion}. This issue is demonstrated in Example \ref{ex1}. Another potential
+problem is that the interpolation step during refinement may fail to infer
+sufficiently strong predicates.
+
+Conversely, the main problem with K-Induction is that it only discovers
+invariants based on the properties of the transition relation. This means it
+does not make any assumptions regarding the initial state of the program's
+variables; in other words, K-Induction is \textit{local}. This can be a
+significant drawback when the error condition only holds if the initial state
+is considered, which is something CEGAR handles by analyzing full paths from
+the start. This scenario is illustrated in Example \ref{ex2}. Another problem
+that standard K-Induction faces is the need to unroll loops. For programs with
+deeply nested loops, this unrolling process can be very slow.
+
+
+A detailed explanation of both examples, one where Predicate Abstraction
+succeeds while K-Induction fails, and another where K-Induction succeeds while
+Predicate Abstraction fails, can be found in Appendix~\ref{examples}.
+% \subsection{Example Where Predicate Abstraction Verifies the Program and K-Induction Does Not}\label{ex1}
+% \input{content/examples/YesPredNoKInd}
+% \subsection{Example Where K-Induction Verifies the Program and Predicate Abstraction Does Not}\label{ex2}
+% \input{content/examples/YesKIndNoPred}
 
 \section{Partial Results Transfer}
 Now that we have an understanding of when one algorithm may outperform another,
-and vice versa, the question is how to effectively extract information from one
-algorithm and inject it into another. There are various approaches to this
-transfer, which differ depending on the algorithms involved. We will
-specifically explain how to extract location invariants from a partial run of
-CEGAR and inject them into the XCFA.
+the question is how to effectively extract information from one and inject it
+into the other. There are various approaches to this transfer, which differ
+depending on the algorithms involved. We will specifically explain how to
+extract \textit{location invariants} from an incomplete run of CEGAR and inject
+them into the XCFA.
 
 \subsection*{Partial Results Extraction}
-Partial results are extracted from an uncompleted CEGAR run by completely
-unrolling the ARG (exploring the whole state space) with the current, failing
-precision. We then extract all the states at specific locations and combine
-them using disjunctions (Ors) as follows:
+Partial results are extracted from an incomplete CEGAR run by traversing the
+entire ARG that was constructed with the current precision. For each location,
+we then collect all the abstract states associated with it and combine them
+using a disjunction to form a location invariant.
 
-Let $ARG = (N,E,C)$ be the Abstract Reachability Graph.
-Let $S$ be the set of states and $L$ the set of locations.
-Let $R(l \in L) = \{N.S.s \mid \text{for all nodes } N \text{ such that } N.S.l = l\}$ be the set of states corresponding to location $l$ in the ARG nodes.
-$$\mathcal{I}_l = \bigvee_{s\in R(l)}s$$
-\noindent The extracted location invariant is an overapproximation of the program states that can be reached at that location.
+Let $ARG = (N,E,C)$ be the Abstract Reachability Graph, where each node in $N$
+is a pair $(l, s)$ of a location and an abstract state.
+Let $R(l) = \{ s \mid (l,s) \in N \}$ be the set of all abstract states associated with a location $l$ in the ARG.
+The location invariant for $l$, denoted $\mathcal{I}_l$, is the disjunction of all these states:
+$$ \mathcal{I}_l = \bigvee_{s \in R(l)} \text{expr}(s) $$
+The extracted location invariant is an \textit{overapproximation} of the
+concrete program states that can be reached at that location.
 
 \subsection*{Partial Results Injection}
-After obtaining $l_{inv}$ for each location, we inject these invariants into
-the XCFA as assumptions, so that the subsequent algorithm receives an XCFA
-augmented with these assumptions. The mechanism for injection is that we
-given the invartin at locatoin $l_{inv}$ we add a new node call it $l_{partial}$. 
-Then we connect all the edges ingoting to l into $l_{partial}$ and edge one edge 
-from $l_{partial}$ to the l with the assumetion $[\mathcal{I}_l]$. Figure 
-\ref{Partial Result Injection} illustrates such a process. 
+After obtaining the invariant $\mathcal{I}_l$ for each location, we inject
+these invariants into the XCFA as \textit{assumptions}. The subsequent
+algorithm thus receives an XCFA augmented with this new information. The
+injection mechanism works as follows: for each location $l$ with a
+corresponding invariant $\mathcal{I}_l$, we introduce a new intermediate
+location, let's call it $l_{partial}$. All incoming edges to the original
+location $l$ are rerouted to this new location $l_{partial}$. Then, a single
+edge is created from $l_{partial}$ back to $l$, and this edge is labeled with
+the assumption $[\mathcal{I}_l]$. Figure \ref{Partial Result Injection}
+illustrates this process.
 
 \input{figures/PartialResultInjection}
 
@@ -109,19 +125,18 @@ from $l_{partial}$ to the l with the assumetion $[\mathcal{I}_l]$. Figure
 \section{Stopping Heuristics}
 Knowing when to stop an algorithm and transfer its partial results can
 significantly boost the performance of a portfolio. However, this is a
-difficult problem as it requires predicting the future behavior of the
+difficult problem, as it requires predicting the future behavior of the
 algorithms.
-In the example \ref{NoPredNoKindEx}, we decided to run the algorithm for only
-two iterations. However, for the example in \ref{NoPredNoKInd6}, which had four
-nested loops with a larger loop bound of 6, running only two CEGAR iterations
-would be insufficient to extract useful invariants. Therefore, it is crucial to
-develop methods for predicting when an algorithm has run long enough.
-Presently, the most common tactic is to let an algorithm run for a predefined
-amount of time. In other words, a timeout is given. Offline AI models have also
-been implemented to detect if an algorithm will exceed its time limit. Here, we
-propose an online algorithm to predict such a timeout specifically for
-predicate abstraction in CEGAR.
 
+In Example \ref{NoPredNoKindEx}, we decided to run the algorithm for only two
+iterations, which was sufficient. However, for the more complex example in
+Figure \ref{NoPredNoKind6}, which has four nested loops with a larger loop
+bound of 6, running only two CEGAR iterations would be insufficient to extract
+useful invariants. Therefore, it is crucial to develop methods for predicting
+when an algorithm has run long enough to generate valuable partial results
+without wasting excessive time.
+
+Presently, the most common tactic is to let an algorithm run for a predefined amount of time, essentially using a fixed timeout. Offline AI models have also been implemented to predict if an algorithm will exceed its time limit. In this work, we propose a lightweight, \textit{online algorithm} to predict such a timeout specifically for predicate abstraction in CEGAR.
 \section{Using RLS Predictor to Predict Predicate Abstraction CEGAR Timeout}
 During the CEGAR execution, there are many dynamic parameters we can work with.
 Some of them include the size of the precision, the ARG size, the complexity
@@ -146,10 +161,10 @@ unroll the full ARG, we would explore all traversable states. However, CEGAR
 does not unroll the entire ARG; it only unrolls until the first error is found.
 The ARG size can give us information on how easily error states are found. A
 common issue with the ARG is that it can explode in size. This typically
-happens when all the easy-to-find error states have been discovered, by which
+happens when all the easy to find error states have been discovered, by which
 time the precision has grown very large. The ARG must then prove safety with
 this large precision, which is the problem predicate abstraction faced in
-example \ref{ex2}. The ARG size can thus be used to detect state-space
+example \ref{ex2}. The ARG size can thus be used to detect state space
 explosions. However, this has a limitation: there are cases where the state
 space explodes, but the SMT queries are so simple that the large state space is
 traversed very quickly.
@@ -176,11 +191,11 @@ As mentioned, because the traversable state space grows exponentially, the
 iteration time also has an exponential tendency. Our proposed algorithm
 operates according to the following steps:
 \begin{itemize}
-    \item A global upper-bound timeout for the entire process is maintained.
+    \item A global upperbound timeout for the entire process is maintained.
     \item Upon the completion of each CEGAR iteration, a new data point is
       recorded, consisting of the iteration number and its measured execution
       time.
-    \item A one-dimensional RLS predictor, which uses the linearization
+    \item A one dimensional RLS predictor, which uses the linearization
       technique for exponential relationships as described in Section
       \ref{linearization}, is updated with this new data point to predict the
       time required for the subsequent iteration.
@@ -191,20 +206,25 @@ operates according to the following steps:
 
 \input{figures/IterationTimeHeuristic.tex}
 
-\subsection*{Prediction Staet Space Explosion} \label{StateSpaceExplosion}
-How do we predict state space explision. Currenlty in our implemetation we  
-employ the methods that if the real value of th iteration time is  
-so much larger then the predicted we just assume we have a state space explosion.
-But a better way to do this it to continuisly keep track of the current time iteration. 
-our caculation are not expesive so we can keep track of the curren time iteration during 
-CEGART and culate the timeout predictoin many times during one iteration with this continusly 
-growin iteration time. This is update by removing the current 
-added iteratino time from the datase set (just repace $w_t$ with $w_t-1$ and peplace 
-$P(t)$ with $P(t-1)$ this is the same as you never addin gthe lasat data point) 
-and adding the currenlty updated iteration time.
-This can be keeped for exmpale caculate every time the arg visited all the edges of a node.
-The problme with our curent impelmtention of aonly updateing at the end is that we 
-can only detenc the stata space explosion in an iteration only after it ends 
-while the proposed continoues update can also predict this staet space explsoion 
-acccuratly even if that state stpadec explsino in this itertaion makes the algorihtm a timeout.
+\subsection*{Predicting State Space Explosion} \label{StateSpaceExplosion}
+The question is, how do we predict a state space explosion? Currently, our
+implementation employs a simple method: if the actual time for a CEGAR
+iteration is significantly larger than the predicted time, we assume a state
+space explosion has occurred.
 
+However, a more sophisticated approach would be to continuously monitor the
+time spent \textit{within} a single iteration. Since our RLS calculations are
+not computationally expensive, we can update the timeout prediction multiple
+times during a single CEGAR iteration as its execution time grows. This could
+be implemented by first retracting the last data point added to the RLS model
+(i.e., replacing $w(t)$ with $w(t-1)$ and $P(t)$ with $P(t-1)$) and then adding
+a new data point with the currently elapsed time for the ongoing iteration.
+This check could be performed, for example, each time the ARG exploration
+completes the expansion of a node.
+
+The main limitation of our current implementation is that updates occur only at
+the end of each iteration, meaning a state space explosion can be detected only
+\textit{after} the costly iteration has finished. In contrast, the proposed
+\textit{continuous update} approach enables earlier and more accurate detection
+during the iteration, potentially preventing a complete timeout of the
+algorithm.

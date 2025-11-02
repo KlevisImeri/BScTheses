@@ -5,37 +5,40 @@ potential bugs continues to grow. Software verification is the crucial process
 of finding these bugs or proving that a program is free of them. For critical
 software, such as in aviation or medical devices, a failure can lead to huge
 losses, so a higher level of certainty is required. This is achieved through
-formal methods, which use mathematical logic to reason about software. A key
+formal methods, which use mathematical logic to reason about software~\cite{Akos, HandbookMC}.
+A key
 formal method is model checking, where a tool explores all possible states of a
-program to check if it violates a given safety property.
+program to check if it violates a given safety property~\cite{SofwareModelChecking, Akos, HandbookMC}.
+.
 
-The biggest challenge in model checking is the state-space explosion. The
+The biggest challenge in model checking is the state space explosion. The
 number of states a program can be in can grow exponentially fast. For example,
 a program with just 20 boolean variables already has $2^{20}$ (around a
 million) possible combinations of states. Because of this, a major focus of
 research is finding efficient ways to explore this state space. Over the years,
-many different algorithms have been created, such as CEGAR (Counterexample-
-Guided Abstraction Refinement), BMC (Bounded Model Checking), IMC (Interpolation-
-Based Model Checking), and k-Induction (KInd).
+many different algorithms have been created, such as CEGAR~\cite{CEGAR,HajduCegar} (Counterexample 
+Guided Abstraction Refinement), BMC~\cite{BMCBDD} (Bounded Model Checking), 
+IMC~\cite{IMC,IMC2} (Interpolation Based Model Checking), 
+and k-Induction~\cite{KINDfirst,KINDFormula} (KInd).
 Each of these has unique strengths and weaknesses. One might
 be good at handling loops, while another is better with complex data. As a
 result, no single model checking algorithm is the best for every situation.
 
 Since different algorithms are good at solving different problems, a common
-strategy is to combine them in what is called an algorithm portfolio. A
-powerful way for these algorithms to work together is through cooperation,
-where they share information and partial results. For instance, in a sequential
+strategy is to combine them in what is called an algorithm portfolio~\cite{PortfolioBig, Portfolio&Cooperation}. 
+A powerful way for these algorithms to work together is through cooperation,
+where they share information and partial results~\cite{Partial1,Partial2, WitnessP} . For instance, in a sequential
 portfolio, one algorithm runs for a while, and if it gets stuck, it can pass
 what it has learned to the next algorithm in line. However, many current
 methods for cooperation are very complex. Techniques like Conditional Model
-Checking, which uses an assumption automaton to pass
-information, or code-reducing tools are powerful but have a high implementation
-barrier, making them difficult to use in practice.
+Checking~\cite{CMC}, which uses an assumption automaton to pass
+information, or code reducing tools~\cite{Reducers, Shelf} are powerful but have a
+high implementation barrier, making them difficult to use in practice.
 
 To solve this, the first part of my contribution is a much simpler way to
 transfer partial results. My method extracts key facts, called invariants, from
 a CEGAR run that has been stopped. I then inject these invariants directly into
-the program's Control-Flow Automaton (CFA). This gives the next algorithm a
+the program's Control-Flow Automaton (CFA)~\cite{CFA,Akos}. This gives the next algorithm a
 head start by providing it with proven facts about the program's behavior, and
 my approach is straightforward to implement.
 
@@ -43,12 +46,12 @@ However, sharing results is only half the problem. I also need to know the best
 time to stop the first algorithm. If I stop it too early, it might not have
 found any useful information. If I let it run for too long, valuable time is
 wasted. Most current approaches simply use a static time limit, which is not an
-intelligent solution. While some have tried using offline AI models to predict
+intelligent solution. While some have tried using offline AI models~\cite{AiOfline} to predict
 timeouts, these models can be slow at runtime and consume a lot of memory.
 
 To address this, the second part of my contribution is a lightweight, online
-algorithm that predicts timeouts as the checker runs. I use a one-dimensional
-Recursive Least Squares (RLS) model to do this. The model observes the time
+algorithm that predicts timeouts as the checker runs. I use a one dimensional
+Recursive Least Squares (RLS)~\cite{RLS} model to do this. The model observes the time
 taken for each iteration of the CEGAR algorithm and learns the performance
 pattern. Since the runtime often grows exponentially, my RLS model can
 accurately predict if the next iteration will take too long and exceed the time
@@ -61,5 +64,15 @@ using my simple injection method.
 
 Finally, to prove that my method works, I design and run an experiment on the
 benchmark set from the International Software Verification Competition
-(SV-COMP). This allows me to analyze how well my heuristic performs on a wide
-range of real-world verification tasks.
+(SV-COMP)~\cite{SVCOMP}. The evaluation results confirm the effectiveness of both
+contributions. The simplified partial result transfer mechanism, despite its
+simplicity, successfully solved 13 verification tasks that were previously
+unsolvable by the standalone algorithms, demonstrating its value on difficult
+problems. Furthermore, the online timeout prediction heuristic performed
+exceptionally well, achieving an F1 score of 0.77. The heuristic showed high
+reliability with a precision of 91.8\% and a specificity of 95.7\%, correctly
+identifying timeouts and non timeouts in the vast majority of cases. A lower
+recall of 66.5\% was observed, which is an understood consequence of the
+current end of iteration update strategy. Overall, the evaluation confirms that
+the proposed methods are practical and effective enhancements for cooperative
+algorithm portfolios.

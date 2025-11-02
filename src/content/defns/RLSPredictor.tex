@@ -1,38 +1,33 @@
-\section{The One-Dimensional Recursive Least Squares Predictor}
+\section{One Dimensional Recursive Least Squares Predictor}
 
 Suppose we have a set of data points, $(x_1, y_1), \dots, (x_t, y_t)$,
-collected sequentially up to the current time $t$. For each point, let $x_i$ be
-the input and $y_i$ be the corresponding observed output. We assume a simple
-model with a single parameter, $w$, that we want to learn by minimizing the sum
-of squared errors. This is known as finding the Least Squares solution.
-
-To allow the model to adapt over time, we introduce an exponential forgetting
-factor, $\lambda$. The corresponding cost function, $J(t)$, is given by:
-$$J(t) = \sum_{i=1}^{t} \lambda^{t-i} (y_i - w(t)x_i)^2$$
-The weight, $w(t)$, is dependent on time because a new data point at $t+1$
-would require a recalculation of the optimal parameter. The forgetting factor,
-$\lambda$, ensures that more recent data points have a greater influence on the
+collected sequentially up to the current time $t$. For each point, $x_i$ is the
+input and $y_i$ is the corresponding observed output. We assume a simple linear
+model with a single parameter, $w$, which we want to learn by minimizing the
+sum of squared errors. This is known as finding the \textit{Least Squares}
 solution.
 
+To allow the model to adapt to new data over time, we introduce an exponential
+forgetting factor, $\lambda$. The corresponding cost function, $J(t)$, is given by:
+$$ J(t) = \sum_{i=1}^{t} \lambda^{t-i} (y_i - w(t)x_i)^2 $$
+The weight, $w(t)$, is dependent on time because a new data point at $t+1$ requires a recalculation of the optimal parameter. The forgetting factor, $\lambda$, ensures that more recent data points have a greater influence on the solution.
+
 To find the optimal weight $w(t)$ that minimizes $J(t)$, we take the derivative with respect to $w(t)$ and set it to zero.
-$$\frac{dJ(t)}{dw(t)} = \sum_{i=1}^{t} \lambda^{t-i} \cdot 2(y_i - w(t)x_i)(-x_i) = 0$$
+$$ \frac{dJ(t)}{dw(t)} = \sum_{i=1}^{t} \lambda^{t-i} \cdot 2(y_i - w(t)x_i)(-x_i) = 0 $$
 We can simplify this expression by dividing by $-2$ and rearranging the terms.
-$$\sum_{i=1}^{t} \lambda^{t-i} (y_i - w(t)x_i)(x_i) = 0$$
+$$ \sum_{i=1}^{t} \lambda^{t-i} (y_i - w(t)x_i)(x_i) = 0 $$
 Distributing $x_i$ and separating the summation yields:
 $$ \sum_{i=1}^{t} \lambda^{t-i} y_i x_i - \sum_{i=1}^{t} \lambda^{t-i} w(t)x_i^2 = 0 $$
 Since $w(t)$ is constant with respect to the summation index $i$, we can factor it out:
 $$ w(t) \sum_{i=1}^{t} \lambda^{t-i} x_i^2 = \sum_{i=1}^{t} \lambda^{t-i} y_i x_i $$
 Solving for $w(t)$ gives us the final batch least-squares solution:
 $$ \boxed{w(t) = \frac{\sum_{i=1}^{t} \lambda^{t-i} y_i x_i}{\sum_{i=1}^{t} \lambda^{t-i} x_i^2}} $$
-
-This formula represents the non-recursive, batch least-squares solution with a
-forgetting factor. It serves as the starting point for deriving the online,
-recursive equations.
+This formula represents the non-recursive, batch least-squares solution with a forgetting factor. It serves as the starting point for deriving the online, recursive equations.
 
 \subsection{The Online Solution}
 Calculating $w(t)$ from scratch every time a new data point $(x_t, y_t)$
 arrives is computationally inefficient. Instead, we can develop a method to
-incrementally update the weight. The goal is to find a function $f$ such that
+update the weight incrementally. The goal is to find a function $f$ such that
 $w(t) = f(w(t-1), (x_t, y_t))$.
 
 To begin, we define the numerator and denominator of the batch solution as
@@ -46,85 +41,65 @@ These can be expressed in a recursive form:
   q(t) &= \lambda q(t-1) + y_t x_t \\
   R(t) &= \lambda R(t-1) + x_t^2
 \end{align*}
-Now, we define $P(t) = 1/R(t)$. Using this definition and the recursive formula
-for $R(t)$, the Sherman-Morrison formula can be applied to find a recursive
-update for $P(t)$:
+Now, we define $P(t) = 1/R(t)$. Using this definition and the recursive formula for $R(t)$, the Sherman-Morrison formula can be applied to find a recursive update for $P(t)$:
 $$
-P(t) = \frac{1}{\lambda \frac{1}{P(t-1)} + x_t^2}
-      = \left(\underbrace{\lambda \frac{1}{P(t-1)}}_{A}
-        + \underbrace{x x}_{v\,v^{\top}}\right)^{-1}
-      = \frac{P(t-1)}{\lambda + P(t-1)x_t^2}
+P(t) = \frac{1}{\lambda \frac{1}{P(t-1)} + x_t^2} = \frac{P(t-1)}{\lambda + P(t-1)x_t^2}
 $$
 With these relationships, we can derive the update for $w(t) = P(t)q(t)$:
 \begin{align*}
   w(t) &= P(t)[\lambda q(t-1) + y_t x_t] \\
   w(t) &= P(t)[\lambda R(t-1)w(t-1) + y_t x_t] \\
-  w(t) &= P(t)[\frac{\lambda}{P(t-1)} w(t-1) + y_t x_t] \\
+  w(t) &= P(t)\left[\frac{\lambda}{P(t-1)} w(t-1) + y_t x_t\right]
 \end{align*}
-From the definition of $P(t)$, we know $\lambda P(t-1)^{-1} = P(t)^{-1} -
-x_t^2$. Substituting this gives:
+From the definition of $P(t)$, we know $\lambda P(t-1)^{-1} = P(t)^{-1} - x_t^2$. Substituting this gives:
 \begin{align*}
   w(t) &= P(t)[(P(t)^{-1} - x_t^2)w(t-1) + y_t x_t] \\
   w(t) &= w(t-1) - P(t)x_t^2 w(t-1) + P(t)y_t x_t \\
   w(t) &= w(t-1) + P(t)x_t(y_t - x_t w(t-1))
 \end{align*}
-By substituting the practical formula for the gain, we arrive at the complete
-online update rule:
+By substituting the practical formula for the gain, we arrive at the complete online update rule:
 $$ \boxed{w(t)=w(t-1) + \frac{P(t-1)x_t}{\lambda + P(t-1)x_t^2}(y_t - x_t w(t-1))} $$
 Let's analyze the components of this important equation.
 
-The prediction error is:
+The \textit{prediction error} is:
 $$ e(t) = y_t - w(t-1)x_t $$
-The covariance update is:
+The \textit{covariance update} is:
 $$ P(t) = \frac{P(t-1)}{\lambda + P(t-1)x_t^2} $$
-The gain term, which scales the error, is given by:
+The \textit{gain term}, which scales the error, is given by:
 $$ k(t) = P(t)x_t = \frac{P(t-1)x_t}{\lambda + P(t-1)x_t^2} $$
-
-Simplifd eqution woudl look lik ethis:
-$$w(t)=w(t-1) + k(t)e(t)$$.
-
 A simplified representation of the weight update is given by the equation:
-$$w(t)=w(t-1) + k(t)e(t)$$
+$$ w(t)=w(t-1) + k(t)e(t) $$
 
-The covariance term, $P(t)$, tells us the uncertainty of our weight estimate.
-In other words, it represents how confident we are in our prediction. The
-higher the covariance (uncertainty), the larger the gain becomes, which leads
-to a more significant update to the weight. Conversely, the smaller the
-covariance, the more certain we are, resulting in a smaller gain and more
-subtle weight adjustments.
+The \textit{covariance term}, $P(t)$, represents the uncertainty of our weight estimate. In other words, it reflects our confidence in the prediction. A higher covariance (greater uncertainty) leads to a larger gain, resulting in a more significant update to the weight. Conversely, a smaller covariance indicates more certainty, resulting in a smaller gain and a more subtle weight adjustment.
 
 For these equations to work, we must initialize the model with starting values
 for the weight, $w(0)$, and the covariance, $P(0)$, and also specify the
 forgetting factor, $\lambda$.
 \begin{itemize}
-    \item The initial weight, $w(0)$, can be chosen based on what fits best,
-      but is often set to zero if no prior information is available.
-    \item We must start with a high initial covariance, $P(0)$, to reflect high
-      initial uncertainty.
-    \item The forgetting factor, $\lambda$, is usually chosen to be between 0.9
-      and 1.0. A value of 1 means no forgetting, while a value like 0.9
-      represents a high forgetting rate, as the influence of older data points
-      decays quickly.
+    \item The initial weight, $w(0)$, can be chosen based on prior knowledge, but is often set to zero if no information is available.
+    \item We must start with a high initial covariance, $P(0)$, to reflect high initial uncertainty.
+    \item The forgetting factor, $\lambda$, is usually chosen to be between 0.9 and 1.0. A value of 1 means no forgetting, while a value like 0.9 represents a high forgetting rate, as the influence of older data points decays quickly.
 \end{itemize}
 
-These equations allow us to perform the update of the weights online as new
-data points arrive. Furthermore, while we have only considered a linear model
-with a single parameter (a line through the origin), this framework can be
-extended to include a bias term and multiple parameters. The derivation is
-analogous, but involves vectors and matrices instead of scalar values.
+These equations allow us to update the weights online as new data points
+arrive. Furthermore, while we have only considered a linear model with a single
+parameter, this framework can be extended to include a bias term and multiple
+parameters~\cite{RLS}. The derivation is analogous but involves vectors and matrices
+instead of scalar values~\cite{RLS}.
 
 \subsection{Application to Exponential Functions via Linearization} \label{linearization}
 
-Even though RLS algorthms is design for linear relationship, we can still do linearization tricks.
-The relationship we will need to work with in this reprot is the exponentcail relationship betwedn data points:
-$y=x^w$. We are tyring to approximate w given our data points. To do this 
-We will use the RLS predicto but we will sacale our data points by natural logarith so we can linearize the 
-relationship.
-\begin{align}
+Although the RLS algorithm is designed for linear relationships, it can be
+adapted for non-linear models through \textit{linearization}. The relationship
+of interest in this report is the exponential function $y=x^w$. We want to
+approximate the parameter $w$ given a stream of data points. To achieve this,
+we can use the RLS predictor by first scaling our data points with the natural
+logarithm, which linearizes the relationship.
+\begin{align*}
     \ln(y) &= \ln(x^w) \\
     \ln(y) &= w \cdot \ln(x)
-\end{align}
+\end{align*}
 If we define new variables, $y' = \ln(y)$ and $x' = \ln(x)$, the relationship becomes:
-$y' = w \cdot x'$
-This transformed equation is a simple line through the origin, exactly the
-model our one-dimensional RLS algorithm is designed to solve.
+$$ y' = w \cdot x' $$
+This transformed equation represents a simple line through the origin, which is
+exactly the model our one-dimensional RLS algorithm is designed to solve.

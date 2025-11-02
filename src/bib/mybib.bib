@@ -1,3 +1,335 @@
+@InProceedings{CPAChecker,
+  author="Beyer, Dirk
+  and Keremoglu, M. Erkan",
+  editor="Gopalakrishnan, Ganesh
+  and Qadeer, Shaz",
+  title="CPAchecker: A Tool for Configurable Software Verification",
+  booktitle="Computer Aided Verification",
+  year="2011",
+  publisher="Springer Berlin Heidelberg",
+  address="Berlin, Heidelberg",
+  pages="184--190",
+  abstract="Configurable software verification is a recent concept for expressing different program analysis and model checking approaches in one single formalism. This paper presents CPAchecker, a tool and framework that aims at easy integration of new verification components. Every abstract domain, together with the corresponding operations, implements the interface of configurable program analysis (CPA). The main algorithm is configurable to perform a reachability analysis on arbitrary combinations of existing CPAs. In software verification, it takes a considerable amount of effort to convert a verification idea into actual experimental results --- we aim at accelerating this process. We hope that researchers find it convenient and productive to implement new verification ideas and algorithms using this flexible and easy-to-extend platform, and that it advances the field by making it easier to perform practical experiments. The tool is implemented in Java and runs as command-line tool or as eclipse plug-in. CPAchecker implements CPAs for several abstract domains. We evaluate the efficiency of the current version of our tool on software-verification benchmarks from the literature, and compare it with other state-of-the-art model checkers. CPAchecker is an open-source toolkit and publicly available.",
+  isbn="978-3-642-22110-1"
+}
+
+@inproceedings{WitnessP,
+author = {Beyer, Dirk and Dangl, Matthias and Dietsch, Daniel and Heizmann, Matthias},
+title = {Correctness witnesses: exchanging verification results between verifiers},
+year = {2016},
+isbn = {9781450342186},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/2950290.2950351},
+doi = {10.1145/2950290.2950351},
+abstract = {Standard verification tools provide a counterexample to witness a specification violation, and, since a few years, such a witness can be validated by an independent validator using an exchangeable witness format. This way, information about the violation can be shared across verification tools and the user can use standard tools to visualize and explore witnesses. This technique is not yet established for the correctness case, where a program fulfills a specification. Even for simple programs, it is often difficult for users to comprehend why a given program is correct, and there is no way to independently check the verification result. We close this gap by complementing our earlier work on violation witnesses with correctness witnesses. While we use an extension of the established common exchange format for violation witnesses to represent correctness witnesses, the techniques for producing and validating correctness witnesses are different. The overall goal to make proofs available to engineers is probably as old as programming itself, and proof-carrying code was proposed two decades ago --- our goal is to make it practical: We consider witnesses as first-class exchangeable objects, stored independently from the source code and checked independently from the verifier that produced them, respecting the important principle of separation of concerns. At any time, the invariants from the correctness witness can be used to reconstruct a correctness proof to establish trust. We extended two state-of-the-art verifiers, CPAchecker and Ultimate Automizer, to produce and validate witnesses, and report that the approach is promising on a large set of verification tasks.},
+booktitle = {Proceedings of the 2016 24th ACM SIGSOFT International Symposium on Foundations of Software Engineering},
+pages = {326–337},
+numpages = {12},
+keywords = {Witness Validation, Software Verification, Program Analysis, Model Checking, Correctness Witness},
+location = {Seattle, WA, USA},
+series = {FSE 2016}
+}
+
+@inbook{Partial2,
+  title = {Reuse of Verification Results: Conditional Model Checking,  Precision Reuse,  and Verification Witnesses},
+  ISBN = {9783642391767},
+  ISSN = {1611-3349},
+  url = {http://dx.doi.org/10.1007/978-3-642-39176-7_1},
+  DOI = {10.1007/978-3-642-39176-7_1},
+  booktitle = {Model Checking Software},
+  publisher = {Springer Berlin Heidelberg},
+  author = {Beyer,  Dirk and Wendler,  Philipp},
+  year = {2013},
+  pages = {1–17}
+}
+@inbook{Partial1,
+  title = {Partial Verification and Intermediate Results as a Solution to Combine Automatic and Interactive Verification Techniques},
+  ISBN = {9783319471662},
+  ISSN = {1611-3349},
+  url = {http://dx.doi.org/10.1007/978-3-319-47166-2_60},
+  DOI = {10.1007/978-3-319-47166-2_60},
+  booktitle = {Leveraging Applications of Formal Methods,  Verification and Validation: Foundational Techniques},
+  publisher = {Springer International Publishing},
+  author = {Beyer,  Dirk},
+  year = {2016},
+  pages = {874–880}
+}
+
+@inproceedings{Shelf,
+  author = {Beyer, Dirk and Haltermann, Jan and Lemberger, Thomas and Wehrheim, Heike},
+  title = {Decomposing software verification into off-the-shelf components: an application to CEGAR},
+  year = {2022},
+  isbn = {9781450392211},
+  publisher = {Association for Computing Machinery},
+  address = {New York, NY, USA},
+  url = {https://doi.org/10.1145/3510003.3510064},
+  doi = {10.1145/3510003.3510064},
+  abstract = {Techniques for software verification are typically realized as cohesive units of software with tightly coupled components. This makes it difficult to re-use components, and the potential for workload distribution is limited. Innovations in software verification might find their way into practice faster if provided in smaller, more specialized components.In this paper, we propose to strictly decompose software verification: the verification task is split into independent subtasks, implemented by only loosely coupled components communicating via clearly defined interfaces. We apply this decomposition concept to one of the most frequently employed techniques in software verification: counterexample-guided abstraction refinement (CEGAR). CEGAR is a technique to iteratively compute an abstract model of the system. We develop a decomposition of CEGAR into independent components with clearly defined interfaces that are based on existing, standardized exchange formats. Its realization component-based CEGAR (C-CEGAR) concerns the three core tasks of CEGAR: abstract-model exploration, feasibility check, and precision refinement. We experimentally show that --- despite the necessity of exchanging complex data via interfaces --- the efficiency thereby only reduces by a small constant factor while the precision in solving verification tasks even increases. We furthermore illustrate the advantages of C-CEGAR by experimenting with different implementations of components, thereby further increasing the overall effectiveness and testing that substitution of components works well.},
+  booktitle = {Proceedings of the 44th International Conference on Software Engineering},
+  pages = {536–548},
+  numpages = {13},
+  keywords = {CEGAR, abstraction refinement, cooperative verification, decomposition, software engineering, software verification},
+  location = {Pittsburgh, Pennsylvania},
+  series = {ICSE '22}
+}
+
+@INPROCEEDINGS{Dynamic,
+  author={Richter, Cedric and Chalupa, Marek and Jakobs, Marie-Christine and Wehrheim, Heike},
+  booktitle={2025 IEEE/ACM 47th International Conference on Software Engineering (ICSE)}, 
+  title={Cooperative Software Verification via Dynamic Program Splitting}, 
+  year={2025},
+  volume={},
+  number={},
+  pages={2087-2099},
+  keywords={Benchmark testing;Software systems;Software;Software reliability;Software engineering;Software verification;cooperation;program splitting;off-the-shelf tools},
+  doi={10.1109/ICSE55347.2025.00092}
+}
+@Article{GIA,
+  author={Haltermann, Jan
+  and Wehrheim, Heike},
+  title={Exchanging information in cooperative software validation},
+  journal={Software and Systems Modeling},
+  year={2024},
+  month={Jun},
+  day={01},
+  volume={23},
+  number={3},
+  pages={695-719},
+  abstract={Cooperative software validation aims at having verification and/or testing tools cooperate on the task of correctness checking. Cooperation involves the exchange of information about currently achieved results in the form of (verification) artifacts. These artifacts are typically specialized to the type of analysis performed by the tool, e.g., bounded model checking, abstract interpretation or symbolic execution, and hence require the definition of a new artifact for every new cooperation to be built. In this article, we introduce a unified artifact (called Generalized Information Exchange Automaton, short GIA) supporting the cooperation of over-approximating with under-approximating analyses. It provides information gathered by an analysis to its partner in a cooperation, independent of the type of analysis and usage context within software validation. We provide a formal definition of this artifact in the form of an automaton together with two operators on GIAs. The first operation reduces a program by excluding these parts, where the information that they are already processed is encoded in the GIA. The second operation combines partial results from two GIAs into a single on. We show that computed analysis results are never lost when connecting tools via these operations. To experimentally demonstrate the feasibility, we have implemented two such cooperation: one for verification and one for testing. The obtained results show the feasibility of our novel artifact in different contexts of cooperative software validation, in particular how the new artifact is able to overcome some drawbacks of existing artifacts.},
+  issn={1619-1374},
+  doi={10.1007/s10270-024-01155-3},
+  url={https://doi.org/10.1007/s10270-024-01155-3}
+}
+
+@InProceedings{InjectIMC,
+  author="Beyer, Dirk
+  and Chien, Po-Chun
+  and Lee, Nian-Ze",
+  editor="Neele, Thomas
+  and Wijs, Anton",
+  title="Augmenting Interpolation-Based Model Checking with Auxiliary Invariants",
+  booktitle="Model Checking Software",
+  year="2025",
+  publisher="Springer Nature Switzerland",
+  address="Cham",
+  pages="227--247",
+  abstract="Software model checking is a challenging problem, and generating relevant invariants is a key factor in proving the safety properties of a program. Program invariants can be obtained by various approaches, including lightweight procedures based on data-flow analysis and intensive techniques using Craig interpolation. Although data-flow analysis runs efficiently, it often produces invariants that are too weak to prove the properties. By contrast, interpolation-based approaches build strong invariants from interpolants, but they might not scale well due to expensive interpolation procedures. Invariants can also be injected into model-checking algorithms to assist the analysis. Invariant injection has been studied for many well-known approaches, including k-induction, predicate abstraction, and symbolic execution. We propose an augmented interpolation-based verification algorithm that injects external invariants into interpolation-based model checking (McMillan, 2003), a hardware model-checking algorithm recently adopted for software verification. The auxiliary invariants help prune unreachable states in Craig interpolants and confine the analysis to the reachable parts of a program. We implemented the proposed technique in the verification framework CPAchecker and evaluated it against mature SMT-based methods in CPAchecker as well as other state-of-the-art software verifiers. We found that injecting invariants reduces the number of interpolation queries needed to prove safety properties and improves the run-time efficiency. Consequently, the proposed invariant-injection approach verified difficult tasks that none of its plain version (i.e., without invariants), the invariant generator, or any compared tools could solve.",
+  isbn="978-3-031-66149-5"
+}
+
+@article{ARG,
+  title = {The software model checker Blast: Applications to software engineering},
+  volume = {9},
+  ISSN = {1433-2787},
+  url = {http://dx.doi.org/10.1007/s10009-007-0044-z},
+  DOI = {10.1007/s10009-007-0044-z},
+  number = {5–6},
+  journal = {International Journal on Software Tools for Technology Transfer},
+  publisher = {Springer Science and Business Media LLC},
+  author = {Beyer,  Dirk and Henzinger,  Thomas A. and Jhala,  Ranjit and Majumdar,  Rupak},
+  year = {2007},
+  month = sep,
+  pages = {505–525}
+}
+
+@inbook{CFA,
+  title = {Configurable Software Verification: Concretizing the Convergence of Model Checking and Program Analysis},
+  ISBN = {9783540733676},
+  url = {http://dx.doi.org/10.1007/978-3-540-73368-3_51},
+  DOI = {10.1007/978-3-540-73368-3_51},
+  booktitle = {Computer Aided Verification},
+  publisher = {Springer Berlin Heidelberg},
+  author = {Beyer,  Dirk and Henzinger,  Thomas A. and Théoduloz,  Grégory},
+  pages = {504–518}
+}
+
+@inbook{SVCOMP,
+  title = {Improvements in Software Verification and Witness Validation: SV-COMP 2025},
+  ISBN = {9783031906602},
+  ISSN = {1611-3349},
+  url = {http://dx.doi.org/10.1007/978-3-031-90660-2_9},
+  DOI = {10.1007/978-3-031-90660-2_9},
+  booktitle = {Tools and Algorithms for the Construction and Analysis of Systems},
+  publisher = {Springer Nature Switzerland},
+  author = {Beyer,  Dirk and Strejček,  Jan},
+  year = {2025},
+  pages = {151–186}
+}
+
+@book{RLS,
+  author    = {Haykin, Simon},
+  title     = {Adaptive Filter Theory},
+  edition   = {5th},
+  year      = {2014},
+  publisher = {Pearson Education},
+  address   = {Upper Saddle River, NJ},
+  isbn      = {978-0132679583}
+}
+
+@inbook{AiOfline,
+  title = {Timeout Prediction for Software Analyses},
+  ISBN = {9783031471155},
+  ISSN = {1611-3349},
+  url = {http://dx.doi.org/10.1007/978-3-031-47115-5_19},
+  DOI = {10.1007/978-3-031-47115-5_19},
+  booktitle = {Software Engineering and Formal Methods},
+  publisher = {Springer Nature Switzerland},
+  author = {Thoben,  Nicola and Haltermann,  Jan and Wehrheim,  Heike},
+  year = {2023},
+  pages = {340–358}
+}
+
+@article{CFA2,
+  title = {The software model checker Blast: Applications to software engineering},
+  volume = {9},
+  ISSN = {1433-2787},
+  url = {http://dx.doi.org/10.1007/s10009-007-0044-z},
+  DOI = {10.1007/s10009-007-0044-z},
+  number = {5–6},
+  journal = {International Journal on Software Tools for Technology Transfer},
+  publisher = {Springer Science and Business Media LLC},
+  author = {Beyer,  Dirk and Henzinger,  Thomas A. and Jhala,  Ranjit and Majumdar,  Rupak},
+  year = {2007},
+  month = sep,
+  pages = {505–525}
+}
+
+@inproceedings{Reducers,
+  author = {Beyer, Dirk and Jakobs, Marie-Christine and Lemberger, Thomas and Wehrheim, Heike},
+  title = {Reducer-based construction of conditional verifiers},
+  year = {2018},
+  isbn = {9781450356381},
+  publisher = {Association for Computing Machinery},
+  address = {New York, NY, USA},
+  url = {https://doi.org/10.1145/3180155.3180259},
+  doi = {10.1145/3180155.3180259},
+  abstract = {Despite recent advances, software verification remains challenging. To solve hard verification tasks, we need to leverage not just one but several different verifiers employing different technologies. To this end, we need to exchange information between verifiers. Conditional model checking was proposed as a solution to exactly this problem: The idea is to let the first verifier output a condition which describes the state space that it successfully verified and to instruct the second verifier to verify the yet unverified state space using this condition. However, most verifiers do not understand conditions as input.In this paper, we propose the usage of an off-the-shelf construction of a conditional verifier from a given traditional verifier and a reducer. The reducer takes as input the program to be verified and the condition, and outputs a residual program whose paths cover the unverified state space described by the condition. As a proof of concept, we designed and implemented one particular reducer and composed three conditional model checkers from the three best verifiers at SV-COMP 2017. We defined a set of claims and experimentally evaluated their validity. All experimental data and results are available for replication.},
+  booktitle = {Proceedings of the 40th International Conference on Software Engineering},
+  pages = {1182–1193},
+  numpages = {12},
+  keywords = {conditional model checking, formal verification, program analysis, sequential combination, software verification, testing},
+  location = {Gothenburg, Sweden},
+  series = {ICSE '18}
+}
+
+      
+
+
+@inproceedings{CMC,
+  author = {Beyer, Dirk and Henzinger, Thomas A. and Keremoglu, M. Erkan and Wendler, Philipp},
+  title = {Conditional model checking: a technique to pass information between verifiers},
+  year = {2012},
+  isbn = {9781450316149},
+  publisher = {Association for Computing Machinery},
+  address = {New York, NY, USA},
+  url = {https://doi.org/10.1145/2393596.2393664},
+  doi = {10.1145/2393596.2393664},
+  abstract = {Software model checking, as an undecidable problem, has three possible outcomes: (1) the program satisfies the specification, (2) the program does not satisfy the specification, and (3) the model checker fails. The third outcome usually manifests itself in a space-out, time-out, or one component of the verification tool giving up; in all of these failing cases, significant computation is performed by the verification tool before the failure, but no result is reported. We propose to reformulate the model-checking problem as follows, in order to have the verification tool report a summary of the performed work even in case of failure: given a program and a specification, the model checker returns a condition Ψ ---usually a state predicate--- such that the program satisfies the specification under the condition Ψ ---that is, as long as the program does not leave the states in which Ψ is satisfied. In our experiments, we investigated as one major application of conditional model checking the sequential combination of model checkers with information passing. We give the condition that one model checker produces, as input to a second conditional model checker, such that the verification problem for the second is restricted to the part of the state space that is not covered by the condition, i.e., the second model checker works on the problems that the first model checker could not solve. Our experiments demonstrate that repeated application of conditional model checkers, passing information from one model checker to the next, can significantly improve the verification results and performance, i.e., we can now verify programs that we could not verify before.},
+  booktitle = {Proceedings of the ACM SIGSOFT 20th International Symposium on the Foundations of Software Engineering},
+  articleno = {57},
+  numpages = {11},
+  keywords = {coverage, formal verification, model checking, program analysis, sequential combination, testing},
+  location = {Cary, North Carolina},
+  series = {FSE '12},
+  comment = "Conditional model checking is making diffrent algorithms tranverse differnt state spaces of the program and eleminated the redundacy of tranversing the same state space by passing a so called condition."
+}
+
+@misc{IMC2,
+  doi = {10.48550/ARXIV.2208.05046},
+  url = {https://arxiv.org/abs/2208.05046},
+  author = {Beyer,  Dirk and Lee,  Nian-Ze and Wendler,  Philipp},
+  keywords = {Software Engineering (cs.SE),  Programming Languages (cs.PL),  FOS: Computer and information sciences,  FOS: Computer and information sciences,  D.2.4; F.3.1},
+  title = {Interpolation and SAT-Based Model Checking Revisited: Adoption to Software Verification},
+  publisher = {arXiv},
+  year = {2022},
+  copyright = {Creative Commons Attribution 4.0 International}
+}
+
+@inbook{IMC,
+  title = {Interpolation and SAT-Based Model Checking},
+  ISBN = {9783540450696},
+  ISSN = {1611-3349},
+  url = {http://dx.doi.org/10.1007/978-3-540-45069-6_1},
+  DOI = {10.1007/978-3-540-45069-6_1},
+  booktitle = {Computer Aided Verification},
+  publisher = {Springer Berlin Heidelberg},
+  author = {McMillan,  K. L.},
+  year = {2003},
+  pages = {1–13}
+}
+
+@article{SofwareModelChecking,
+  title = {Software model checking},
+  volume = {41},
+  ISSN = {1557-7341},
+  url = {http://dx.doi.org/10.1145/1592434.1592438},
+  DOI = {10.1145/1592434.1592438},
+  number = {4},
+  journal = {ACM Computing Surveys},
+  publisher = {Association for Computing Machinery (ACM)},
+  author = {Jhala,  Ranjit and Majumdar,  Rupak},
+  year = {2009},
+  month = oct,
+  pages = {1–54}
+}
+@inbook{KINDFormula,
+  title = {Software Verification Using k-Induction},
+  ISBN = {9783642237027},
+  ISSN = {1611-3349},
+  url = {http://dx.doi.org/10.1007/978-3-642-23702-7_26},
+  DOI = {10.1007/978-3-642-23702-7_26},
+  booktitle = {Static Analysis},
+  publisher = {Springer Berlin Heidelberg},
+  author = {Donaldson,  Alastair F. and Haller,  Leopold and Kroening,  Daniel and R\"{u}mmer,  Philipp},
+  year = {2011},
+  pages = {351–368}
+}
+@inbook{KINDfirst,
+  title = {An Analysis of SAT-Based Model Checking Techniques in an Industrial Environment},
+  ISBN = {9783540320302},
+  ISSN = {1611-3349},
+  url = {http://dx.doi.org/10.1007/11560548_20},
+  DOI = {10.1007/11560548_20},
+  booktitle = {Correct Hardware Design and Verification Methods},
+  publisher = {Springer Berlin Heidelberg},
+  author = {Amla,  Nina and Du,  Xiaoqun and Kuehlmann,  Andreas and Kurshan,  Robert P. and McMillan,  Kenneth L.},
+  year = {2005},
+  pages = {254–268}
+}
+
+@inbook{BMCBDD,
+  title = {Symbolic Model Checking without BDDs},
+  ISBN = {9783540490593},
+  ISSN = {0302-9743},
+  url = {http://dx.doi.org/10.1007/3-540-49059-0_14},
+  DOI = {10.1007/3-540-49059-0_14},
+  booktitle = {Tools and Algorithms for the Construction and Analysis of Systems},
+  publisher = {Springer Berlin Heidelberg},
+  author = {Biere,  Armin and Cimatti,  Alessandro and Clarke,  Edmund and Zhu,  Yunshan},
+  year = {1999},
+  pages = {193–207}
+}
+
+@misc{theta,
+  author       = {{Fault Tolerant Systems Research Group (FTSRG)}},
+  title = {{Theta Project Repository: README.md File (Version from Commit 991b764)}},
+  url          = {https://github.com/ftsrg/theta/blob/991b764492bd3e65c9a379d9b141cde2525ed0d5/README.md},
+}
+
+@inbook{PortfolioBig,
+  title = {CoVeriTeam: On-Demand Composition of Cooperative Verification Systems},
+  ISBN = {9783030995249},
+  ISSN = {1611-3349},
+  url = {http://dx.doi.org/10.1007/978-3-030-99524-9_31},
+  DOI = {10.1007/978-3-030-99524-9_31},
+  booktitle = {Tools and Algorithms for the Construction and Analysis of Systems},
+  publisher = {Springer International Publishing},
+  author = {Beyer,  Dirk and Kanav,  Sudeep},
+  year = {2022},
+  pages = {561–579}
+}
+
 @inproceedings{Portfolio&Cooperation,
   author = {Beyer, Dirk and Wehrheim, Heike},
   title = {Verification Artifacts in Cooperative Verification: Survey and Unifying Component Framework},
@@ -89,3 +421,61 @@
   isbn="978-3-642-23702-7"
 }
 
+
+
+
+
+
+
+
+
+
+@article{witness1,
+  author = {Beyer, Dirk and Dangl, Matthias and Dietsch, Daniel and Heizmann, Matthias and Lemberger, Thomas and Tautschnig, Michael},
+  title = {Verification Witnesses},
+  year = {2022},
+  issue_date = {October 2022},
+  publisher = {Association for Computing Machinery},
+  address = {New York, NY, USA},
+  volume = {31},
+  number = {4},
+  issn = {1049-331X},
+  url = {https://doi.org/10.1145/3477579},
+  doi = {10.1145/3477579},
+  abstract = {Over the last years, witness-based validation of verification results has become an established practice in software verification: An independent validator re-establishes verification results of a software verifier using verification witnesses, which are stored in a standardized exchange format. In addition to validation, such exchangable information about proofs and alarms found by a verifier can be shared across verification tools, and users can apply independent third-party tools to visualize and explore witnesses to help them comprehend the causes of bugs or the reasons why a given program is correct. To achieve the goal of making verification results more accessible to engineers, it is necessary to consider witnesses as first-class exchangeable objects, stored independently from the source code and checked independently from the verifier that produced them, respecting the important principle of separation of concerns. We present the conceptual principles of verification witnesses, give a description of how to use them, provide a technical specification of the exchange format for witnesses, and perform an extensive experimental study on the application of witness-based result validation, using the validators CPAchecker, UAutomizer, CPA-witness2test, and FShell-witness2test.},
+  journal = {ACM Trans. Softw. Eng. Methodol.},
+  month = sep,
+  articleno = {57},
+  numpages = {69},
+  keywords = {certifying algorithm, formal methods, data-flow analysis, model checking, program analysis, software verification, witness validation, correctness witness, Violation witness}
+}
+
+@inbook{witness2,
+  title = {Software Verification Witnesses 2.0},
+  ISBN = {9783031661495},
+  ISSN = {1611-3349},
+  url = {http://dx.doi.org/10.1007/978-3-031-66149-5_11},
+  DOI = {10.1007/978-3-031-66149-5_11},
+  booktitle = {Model Checking Software},
+  publisher = {Springer Nature Switzerland},
+  author = {Ayaziová,  Paulína and Beyer,  Dirk and Lingsch-Rosenfeld,  Marian and Spiessl,  Martin and Strejček,  Jan},
+  year = {2024},
+  month = oct,
+  pages = {184–203}
+}
+
+@online{ViolationWitnessSchema,
+  author    = {{SoSy-Lab}},
+  title     = {Online Schema for Violation Witness 2.0},
+  url       = {https://sosy-lab.gitlab.io/benchmarking/sv-witnesses/yaml/violation-witnesses.html},
+  year      = {2025}, 
+  urldate   = {2025-05-30}
+}
+
+@online{CorrectnesWitnessSchema,
+  author    = {{SoSy-Lab}},
+  title     = {Online Schema for Correctness Witness 2.0},
+  url       = {https://sosy-lab.gitlab.io/benchmarking/sv-witnesses/yaml/correctness-witnesses.html},
+  year      = {2025}, 
+  urldate   = {2025-05-30}
+}

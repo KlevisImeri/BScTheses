@@ -1,21 +1,22 @@
 \subsection{ARG}
-ARG is a core compoenent of the CEGAR algorihtms. After 
-we reviews Abstraction in secition \ref{CEGAR} now we are 
-ready to precisely define the ARG. 
+The Abstract Reachability Graph (ARG) is a core component of the CEGAR
+algorithm. After reviewing Abstraction in Section \ref{CEGAR}, we are now ready
+to define the ARG precisely.
 
-\begin{definition}[Abstract Reachability Graph]
+\begin{definition}[Abstract Reachability Graph~\cite{ARG}]
 Let an abstraction be defined by an Abstract Domain $D = (S, \top, \perp, \sqsubseteq, \text{expr})$, a precision $\Pi$, and a transfer function $T$. An Abstract Reachability Graph (ARG) is a tuple $ARG = (N, E, C)$, where:
 \begin{itemize}
     \item $N \subseteq S$ is the set of \emph{nodes}.
-    \item $E \subseteq N \times Ops \times N$ is the set of \emph{directed edges}. $(s_1, op, s_2) \in E \Leftrightarrow T(s_1, op, \Pi) = s_2$.
-    \item $C \subseteq E$ is the set of \emph{covered-by edges}. $(s_1, op, s_2) \in C \Leftrightarrow s_1 \sqsubseteq s_2$.
+    \item $E \subseteq N \times \text{Ops} \times N$ is the set of \emph{directed edges}. An edge $(s_1, \text{op}, s_2) \in E$ exists if $s_2 \in T(s_1, \text{op}, \Pi)$.
+    \item $C \subseteq N \times N$ is the set of \emph{coverage edges}. An edge $(s_1, s_2) \in C$ exists if $s_1 \sqsubseteq s_2$.
 \end{itemize}
 \end{definition}
 
-The presence of nodes and directed edges is obvious, but the central question
-concerns the reason for \emph{coverage-by} edges. If, during the traversal of
-the state space, an edge $s_1 \to s_2$ is found such that $s_1 \sqsubseteq s_2$,
-then further exploration from $s_1$ can be halted. This is due to the fact that
-$s_2$ covers $s_1$. Exploring $s_2$ implicitly covers the
-exploration that would have proceeded from $s_1$.
-
+The role of nodes and directed edges is straightforward, but the reason for
+including \textit{coverage edges} requires explanation. The purpose of coverage
+is to prune the search space. If, during the exploration of the state space, a
+newly generated state $s_{new}$ is found to be covered by an existing state
+$s_{old}$ in the graph (i.e., $s_{new} \sqsubseteq s_{old}$), then further
+exploration from $s_{new}$ can be halted. This is because any path originating
+from the more \textit{specific state} $s_{new}$ is implicitly accounted for by
+the exploration of the more \textit{general state} $s_{old}$.

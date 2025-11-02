@@ -1,12 +1,23 @@
 \appendix
 
-\section{Using Sherman-Morrison to caculate the Covariance P(t) with respect to P(t-1)}
-let Sherman-Morrison formula be:
+\chapter{Derivation of the RLS Covariance Update}
+
+\section{Using the Sherman Morrison Formula to Calculate P(t)}
+To derive the recursive update rule for the covariance $P(t)$, we start from its definition in relation to $P(t-1)$:
+$$ P(t) = \left(\lambda R(t-1) + x_t^2\right)^{-1} = \left(\lambda P(t-1)^{-1} + x_t^2\right)^{-1} $$
+This expression has the form $(A + uv^T)^{-1}$, which allows us to apply the Sherman Morrison formula.
+
+The Sherman Morrison formula states:
+$$ (A + uv^T)^{-1} = A^{-1} - \frac{A^{-1}uv^T A^{-1}}{1 + v^T A^{-1}u} $$
+For our specific, scalar case, we identify the terms as:
+\begin{itemize}
+    \item $A = \lambda P(t-1)^{-1}$
+    \item $u = x_t$
+    \item $v^T = x_t$
+\end{itemize}
+First, we find the inverse of A:
 $$ A^{-1} = (\lambda P(t-1)^{-1})^{-1} = \frac{1}{\lambda} (P(t-1)^{-1})^{-1} = \frac{1}{\lambda}P(t-1) $$
-
-Let $A = \lambda P(t-1)^{-1}$, $u=x_t$, and $v^T=x_t$. 
-
-The inverse of A is $A^{-1} = \frac{1}{\lambda}P(t-1)$.
+Now, we substitute these components into the Sherman Morrison formula to derive the update rule for $P(t)$.
 
 \begin{align*}
     P(t) &= A^{-1} - \frac{A^{-1}uu^T A^{-1}}{1 + u^T A^{-1}u} \\
@@ -18,7 +29,16 @@ The inverse of A is $A^{-1} = \frac{1}{\lambda}P(t-1)$.
     &= \frac{P(t-1)(\lambda + P(t-1)x_t^2) - P(t-1)^2 x_t^2}{\lambda(\lambda + P(t-1)x_t^2)} \\
     &= \frac{\lambda P(t-1) + P(t-1)^2 x_t^2 - P(t-1)^2 x_t^2}{\lambda(\lambda + P(t-1)x_t^2)} \\
     &= \frac{\lambda P(t-1)}{\lambda(\lambda + P(t-1)x_t^2)} \\
-\intertext{This gives the direct, raw update formula for P(t):}
+\intertext{This gives the final recursive update formula for $P(t)$:}
     P(t) &= \frac{P(t-1)}{\lambda + P(t-1)x_t^2}
 \end{align*}
+
+
+\chapter{Supplementary Examples} \label{examples}
+
+\section{Example Where Predicate Abstraction Verifies the Program and K-Induction Does Not}\label{ex1}
+\input{content/examples/YesPredNoKInd}
+
+\section{Example Where K-Induction Verifies the Program and Predicate Abstraction Does Not}\label{ex2}
+\input{content/examples/YesKIndNoPred}
 

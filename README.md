@@ -16,6 +16,7 @@ as label
 - replace all instances of pRes with \text{text{pRes}}
 - replace all instances of Heu with \text{text{Heu}}
 - don't use & instead of and.
+- please use \emph and dont emphase very often just wat seem the most important
 ```
 
 ```ai 

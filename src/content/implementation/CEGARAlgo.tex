@@ -1,0 +1,56 @@
+: abstract domain with locations\\
+\begin{algorithm}[H] \label{CEGARAlgo}
+\SetKwInput{KwInput}{input}
+\SetKwInput{KwOutput}{output}
+\SetKw{KwRet}{return}
+\SetKw{KwAnd}{and}
+\SetKw{KwTrue}{true}
+
+\caption{CEGAR algorithm in \toolTheta}
+
+\KwInput{
+  $ARG(
+    D_{\mathcal{L}}(
+      S_{\mathcal{L}}, 
+      \top_{\mathcal{L}}, 
+      \perp_{\mathcal{L}}, 
+      \sqsubseteq_{\mathcal{L}}, 
+      \text{expr}_{\mathcal{L}}
+    ),
+    \Pi,
+    \text{T}
+  )$ \\
+  $\Pi_0$, \\ 
+  $\text{P}$
+}
+\KwOutput{Safe | Unsafe}
+
+$ARG := (N := (l_0, \top), E := \emptyset, C := \emptyset)$\;
+$\Pi := \Pi_0$\;
+
+\While{\KwTrue}{
+    result, $ARG, :=$ \textsc{Abstraction}(ARG, $\Pi$) 
+    
+    \If{result = safe}{
+        \KwRet safe\;
+    }
+    \ElseIf{$cex \in CexSet$ \KwAnd $<ARG, \pi> \in ArgSet$}{
+        \KwRet inconclusive\;
+    }
+    \Else{
+        $<ARG_{last}, \pi_{last}> := <ARG, \pi>$\;
+        
+        \tcp{Minor refinement modification required, so that we can explicitly add what counterexample to use}
+        result, $\pi, ARG :=$ \textsc{Refinement}($ARG, l_E, \pi, cex$)\;
+        
+        \If{result = unsafe}{
+            \KwRet unsafe\;
+        }
+        
+        $CexSet \leftarrow cex$\;
+        $ArgSet \leftarrow <ARG_{last}, \pi_{last}>$ \tcp*[f]{// We store the
+        ARG and precision in which the counterexample used in refinement was
+        found}
+    }
+}
+\end{algorithm}

@@ -1,0 +1,63 @@
+\chapter{Implementation Details}
+
+Both the \textit{partial result transfer} and the \textit{iteration time
+heuristic} were implemented in the CEGAR algorithm of the \toolTheta
+framework.
+
+The algorithm \ref{CEGARAlgo} is the implementatoin of CEGAR algorihtm in \toolTheta.
+The two phases, Abstraction and Refinement, can both clearly
+be seen in the algorithm. One more point to mention is the \textit{Cex
+Monitor}. The Cex Monitor is another capability
+\toolTheta has that checks the parameters of the CEGAR algorithm to deduce
+if CEGAR is going to enter an \textit{infinite loop}.
+
+\input{content/implementation/CEGARAlgo.tex}
+
+Below, we will show our \textit{extension} of the algorithm to perform
+\textit{partial result extraction}.
+% \insert{implementation/cegarAlgoWithExtraction}
+As can be seen, different \textit{exceptions} are thrown depending on the point
+of execution where the algorithm is deemed \textit{insufficient} for the
+\textit{verification} task. Each one of these should be \textit{handled}
+accordingly. Currently, the two most important \textit{exceptions} occur when
+the \textit{timeout} happens and when the \textit{Cex Monitor} predicts an
+\textit{infinite loop}. For each of these \textit{exceptions}, we must decide
+on the appropriate action. To get an \textit{overapproximation} of the state at
+that location, we must unroll the whole \textit{ARG} (Abstract Reachability
+Graph). In other words, we must find every state \textit{reachable} with the
+given precision. This is what we do for both the \textit{Cex Monitor}
+\textit{exception} and the \textit{timeout exception}. After we unroll, we
+\textit{extract} the \textit{partial result} from the \textit{ARG} and return
+it for the next algorithm.
+
+The next feature to implement in CEGAR is the \textit{iteration time
+heuristic}. To implement this algorithm, we must first implement the
+\textit{RLS Predictor}. Using composition, we will then create the
+\textit{Exponential RLS Predictor} from the \textit{RLS Predictor}.
+% \insert{implementation/RLSPredictorUMLDiagram}
+
+This class will be used in the CEGAR algorithm shown above to predict
+the \textit{iteration time heuristic}. The implementation is shown below.
+% \insert{implementation/cegarAlgoWithIterationTimeHeuristic}
+
+As can be seen above, we \textit{initialize} the \textit{RLS Predictor} with
+the default \textit{parameters}, and in each \textit{iteration}, we
+\textit{update} it with the new data point $(x,y)$, where $x$ is what the
+\textit{RLS Predictor} predicted and $y$ is the actual value we got. At the end
+of each \textit{iteration}, it can be seen that we are checking if the next
+\textit{predicted iteration time} will \textit{actually exceed} the
+\textit{timeout}, in which case we stop the algorithm by giving a
+\textit{timeout prediction}.
+
+We also provide a \textit{pseudo} way to predict \textit{state space
+explosion}.
+% \insert{implementation/cegarAlgoWithIterationTimeHeuristicAndStateSpaceExplosion}
+
+The problem is to decide whether we want to unroll the current \textit{ARG}
+\textit{completely} or \textit{give up} on this \textit{precision} and go back
+to the previous unrolled ARG with \textit{lower precision}. This is especially
+important when you have \textit{state space explosion}. That is because you
+have to decide if you want to unroll the current \textit{ARG}, which might be
+\textit{extremely large} (because of \textit{state space explosion}), or if you
+go back to your previous precision and unroll with a \textit{smaller
+precision}.

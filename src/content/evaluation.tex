@@ -28,6 +28,13 @@ represent cases where a timeout is predicted but does not occur, and
 predict a timeout that actually happens.
 
 Using these definitions, we will compute the following standard metrics:
+
+asdf
+
+asdf
+
+aa
+
 $$ \text{Accuracy} = \frac{TP + TN}{TP + TN + FN + FP} $$
 $$ \text{Precision} = \frac{TP}{TP + FP} $$
 $$ \text{Recall} = \frac{TP}{TP + FN} $$
@@ -78,13 +85,14 @@ verification process, we adhered to the constraints of the SV-COMP
 900 seconds, a memory limit of 15 GB, and restricting each run to 2 CPU cores.
 
 \subsubsection*{Tool Support}
-The aforementioned algorithms and portfolios are implemented in \toolTheta.
+The aforementioned algorithms and portfolios are implemented in \toolTheta 
+\footnote{\url{https://github.com/KlevisImeri/theta/tree/feature/partial-results}}.
 Within this framework, we implemented the partial result extraction from the
 Abstract Reachability Graph (ARG) in the CEGAR loop. The injection of partial
 results was implemented in the XCFA module of \toolTheta. We also implemented 
 in theta a one dimensional Recursive Least Squares (RLS) predictor with linearization for
 exponential properties, which is used to realize our iteration time heuristic
-algorithm.
+algorithm. I store the results in github\footnote{\url{https://github.com/KlevisImeri/thetaresults}}. 
 
 \section{Analysis of Results} 
 

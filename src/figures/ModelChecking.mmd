@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph Verification Task
+    Program(Program)
+    Specification(Specification)
+  end
+  Program --> FormalModel
+  Specification --> Property
+
+  subgraph Verifier
+    FormalModel(Formal Model)
+    Property(Property)
+    ModelChecker("Model Checker"):::full
+    FormalModel --> ModelChecker
+    Property --> ModelChecker
+  end
+
+  subgraph Result
+    GoodBad(❌ Bug / ✅ Proof)
+    Witness(Witness 📃)
+    ModelChecker --> GoodBad
+    ModelChecker --> Witness
+  end
+
+  classDef full span:2;

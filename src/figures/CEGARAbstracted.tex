@@ -1,0 +1,40 @@
+\begin{figure}[H]
+  \center
+  \begin{tikzpicture}[
+      % Global settings for nodes and arrows
+      node distance=1.5cm and 3cm,
+      block/.style={
+          rectangle, 
+          draw, 
+          rounded corners, 
+          text width=7em, 
+          text centered, 
+          minimum height=3em,
+          font=\sffamily
+      },
+      arrowstyle/.style={
+          -Stealth
+      }
+  ]
+
+      % Place the nodes
+      \node[block] (abstraction) {Abstraction};
+      \node[block, right=of abstraction] (refinement) {Refinement};
+      
+      % Use math mode for the Pi symbol
+      \node[above=1cm of abstraction] (input) {$\Pi_0$};
+      
+      \node[font=\sffamily, text=green!60!black, below=1.5cm of abstraction] (safe) {Safe};
+      \node[font=\sffamily, text=red, below=1.5cm of refinement] (unsafe) {Unsafe};
+
+      % Draw the arrows
+      \draw[arrowstyle] (input) -- (abstraction);
+      \draw[arrowstyle] (abstraction) -- (safe);
+      \draw[arrowstyle] (refinement) -- (unsafe);
+      
+      \draw[arrowstyle] ([yshift=3pt]abstraction.east) to[bend left=30] node[midway, above] {ARG} ([yshift=6pt]refinement.west);
+      \draw[arrowstyle] ([yshift=-3pt]refinement.west) to[bend left=30] node[midway, below] {$\Pi'$} ([yshift=-6pt]abstraction.east);
+  \end{tikzpicture}
+\caption{An abstracted visualization of CEGAR.}
+\label{CEGARAbstracted}
+\end{figure}

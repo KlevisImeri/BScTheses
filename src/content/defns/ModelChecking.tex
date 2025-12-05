@@ -3,7 +3,28 @@
 \emph{Model checking} is a formal verification technique that systematically
 explores all possible \emph{states} and \emph{transitions} (the state space) of
 a \emph{formal model} of a system to determine if it satisfies a formally
-specified property~\cite{HandbookMC, Akos, SofwareModelChecking}.
+specified \emph{property}~\cite{HandbookMC, Akos, SofwareModelChecking}.
+
+A general view of model checking is shown in the figure
+\ref{ModelChecking}. As input, we receive a \emph{verification task}, which
+consists of a \emph{model} (which can be a \textit{design model},
+\emph{hardware model}, or, in our case, \textit{software code} such as C) and
+the \emph{specification}. The \textit{verifier} transforms the input
+\emph{model} into a formal model while the \textit{specification} is
+translated into a mathematically precise property. Both of these are
+then fed into the model checking algorithms.
+The model checking algorithms produce a \emph{verification result}
+of \emph{Safe} or \emph{Unsafe}, and usually, they also add a
+\emph{witness} so other validators can prove the claim.
+
+
+\myfig[H]
+{1\linewidth}
+{figures/ModelChecking.pdf}
+{A general view of model checking}
+{ModelChecking}
+
+
 
 A simple and fundamental usage off model checking is in
 \emph{Reachability Analysis}. In other words, given a \emph{safety property},
@@ -11,26 +32,73 @@ the goal is to determine if it is possible to reach any undesirable states
 where this property is violated. Algorithm \ref{AlgReachability} presents a
 general model checking algorithm for reachability.
 
-\begin{algorithm}
-\caption{Model Checking for Safety Property (Reachability) $P$}
+\begin{algorithm}[H]
+\caption{Model Checking for Safety Property (Reachability)}
 \label{AlgReachability}
-\begin{algorithmic}[1]
-  \State Define $E :=$ the set of states that violate property $P$ (the error states).
-  \State Let $Q :=$ the set of initial states.
-  \State Let $\text{Tran}(S) :=$ the set of states reachable in one step from any state in a set $S$.
-  \State Let $Q_{old} \gets \emptyset$
-  \While{$Q \neq Q_{old}$ and $Q \cap E = \emptyset$}
-    \State $Q_{old} \gets Q$
-    \State $Q \gets Q \cup \text{Tran}(Q)$ \Comment{Expand $Q$ with newly reached states}
-  \EndWhile
-  \If{$Q \cap E \neq \emptyset$}
-    \State \Return "Unsafe: Property $P$ is violated."
-  \Else
-    \State \Return "Safe: Property $P$ holds."
-  \EndIf
-\end{algorithmic}
-\end{algorithm}
 
+\KwIn{System $M=(S, I, T)$, Property $P$}
+\tcp{$S$: Set of all states}
+\tcp{$I \subseteq S$: Set of initial states}
+\tcp{$T: S \to S'$: Transition relation}
+\tcp{$S'$ are the states reachable in one step from states in $S$} 
+\KwOut{\textbf{Safe} $\mid$ \textbf{Unsafe}}
+
+$Q \gets I$ \tcp*[r]{Initialize reachable set with Initial states}
+$Q_{old} \gets \emptyset$
+
+\While{$Q \neq Q_{old}$}{ 
+    \If{$\exists s \in Q : s \not\models P$ }{
+      \Return \textbf{Unsafe} \tcp*[r]{If any state in $Q$ violates $P$}
+    }
+    $Q_{old} \gets Q$
+
+    $Q \gets Q \cup T(Q)$ \tcp*[r]{Expand $Q$ with newly reached states}
+}
+
+\Return \textbf{Safe}
+\end{algorithm}
+% \begin{algorithm}[ht]
+% \caption{Model Checking for Safety Property (Reachability) $P$}
+% \label{AlgReachability}
+%
+%
+% \KwIn{$S=(Q, \text{Tran}: S \to S')$, $P$}
+% \tcp{$S$ the system to be verified}
+% \tcp{$Q$ the set of initial states}
+% \tcp{$\text{Tran}$ gives states reachable $S'$ in one step from any s \in $S$}
+% \KwOut{Safe $\mid$ Unsafe}
+%
+% Let $Q_{old} \gets \emptyset$\;
+% ViolateP if any q in Q violated P  \tcp{if any q is an error state}
+%
+% \While{$Q \neq Q_{old}$ \textbf{and} $ViolateP$}{
+%   $Q_{old} \gets Q$\;
+%   $Q \gets Q \cup \text{Tran}(Q)$ \tcp*[r]{Expand $Q$ with newly reached states}
+% }
+%
+% retrun $VioalteP$ ? "Safe" : "Unsafe";
+% \end{algorithm}
+
+% \begin{algorithm}
+% \caption{Model Checking for Safety Property (Reachability) $P$}
+% \label{AlgReachability}
+% \begin{algorithmic}[1]
+%   \State Define $E :=$ the set of states that violate property $P$ (the error states).
+%   \State Let $Q :=$ the set of initial states.
+%   \State Let $\text{Tran}(S) :=$ the set of states reachable in one step from any state in a set $S$.
+%   \State Let $Q_{old} \gets \emptyset$
+%   \While{$Q \neq Q_{old}$ and $Q \cap E = \emptyset$}
+%     \State $Q_{old} \gets Q$
+%     \State $Q \gets Q \cup \text{Tran}(Q)$ \Comment{Expand $Q$ with newly reached states}
+%   \EndWhile
+%   \If{$Q \cap E \neq \emptyset$}
+%     \State \Return "Unsafe: Property $P$ is violated."
+%   \Else
+%     \State \Return "Safe: Property $P$ holds."
+%   \EndIf
+% \end{algorithmic}
+% \end{algorithm}
+%
 % \begin{algorithm}
 % \caption{Model Checking Reachability}
 % \begin{algorithmic}

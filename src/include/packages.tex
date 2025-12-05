@@ -65,16 +65,28 @@
 
 \usepackage[numbers]{natbib}
 \usepackage{xspace}
-\usepackage{algorithm}
-\usepackage{algpseudocode}
+% \usepackage{algorithm}
+% \usepackage{algpseudocode}
+\usepackage[linesnumbered,ruled,vlined,nosemicolon]{algorithm2e}
 \usepackage{tikz}
 \usepackage{subcaption}
 \usepackage{graphicx}
 \usepackage{mathtools}
 \usepackage[framemethod=TikZ]{mdframed}
-\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit}
-\usetikzlibrary{calc}
+\usetikzlibrary{
+  decorations.pathreplacing,
+  calligraphy,
+  shapes.geometric,
+  patterns, 
+  arrows.meta,
+  positioning,
+  shapes.geometric,
+  fit,
+  calc
+}
 \usepackage{graphviz}
 \usepackage{amsmath}
 \usepackage{xcolor}
 \usepackage{float}
+
+

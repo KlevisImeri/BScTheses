@@ -1,0 +1,34 @@
+flowchart TD
+ subgraph Passes["XCFA Passes"]
+    direction LR
+        Pas1("Pas 1")
+        Pas2["..."]
+        PasN("Pas n")
+  end
+ subgraph Algo1["Algo1"]
+        Passes
+        D("Algorithm1")
+  end
+ subgraph Passes2["XCFA Passes"]
+        F("ApplyLocationInvariantsPass")
+  end
+ subgraph Algo2["Algo2"]
+        Passes2
+        G("Algorithm2")
+  end
+
+  subgraph SP["SequencialProtfolio"]
+    Algo1
+    Algo2
+    Algo3
+  end
+    A("C code") --> B("Parsing")
+    Pas1 --> Pas2
+    Pas2 --> PasN
+    B -- XCFA --> Pas1
+    PasN -- XCPA optimized --> D & F
+    D -- Invariants --> F
+    F -- XCFA Injected --> G & Algo3["..."]
+    G -- Invariatns --> Algo3
+
+    Algo3 --> Result

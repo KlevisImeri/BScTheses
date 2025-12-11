@@ -1,0 +1,34 @@
+\begin{algorithm}[H]
+\caption{Apply Location Invariants to XCFA}
+\label{ApplyLocationInvariantsPass}
+
+\Input{
+    XCFA, 
+    $\mathcal{I}$
+}
+\Output{$\text{XCFA}_{\text{injected}}$}
+\;
+(V, L, $l_0$ , E) := XCFA;\;
+\;
+\ForEach{$l \in L$}{
+    \If{$\mathcal{I}[l] = \emptyset$}{
+      \KwContinue
+    } 
+    \;
+    \tcp{Add a new partial node}
+    $l_{\text{partial}} := \text{Location}()$\;
+    $L.add(l_{\text{partial}})$\;
+    \;
+    \tcp{Add guard edge: $l_{\text{partial}} \xrightarrow{\text{Assume}(\mathcal{I}[l])} l$}
+    $e_{\text{guard}} := (l_{\text{partial}}, l, \text{Assume}(\mathcal{I}[l]))$\;
+    $E.add(e_{\text{guard}})$\;
+    \;    
+    \tcp{Redirect incoming edges to $l_{\text{new}}$}
+    \ForEach{$e_{\text{in}} \in l.incomingEdges{}$}{
+        $e_{\text{in}}.\text{target} := l_{\text{partial}}$\;
+    }
+}
+
+\KwRet $XCFA$\;
+
+\end{algorithm}

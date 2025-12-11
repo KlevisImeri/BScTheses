@@ -4,32 +4,78 @@ Both the \textit{partial result transfer} and the \textit{iteration time
 heuristic} were implemented in the CEGAR algorithm of the \toolTheta
 framework.
 
+\section{Implementing Partial Result Extraction}
+
+First, we have to talk about the algorihtm \ref{extract_invariants}
+for extracting the location invariants from the ARG.
+The algorthms tranversing the nodes of the arg and ors together the abstract 
+states at each locatino, effectively creating a map of the invariatns at each 
+location.
+\input{content/implementation/LocationExtractionAlgo.tex}
+
 The algorithm \ref{CEGARAlgo} is the implementatoin of CEGAR algorihtm in \toolTheta.
 The two phases, Abstraction and Refinement, can both clearly
-be seen in the algorithm. One more point to mention is the \textit{Cex
-Monitor}. The Cex Monitor is another capability
-\toolTheta has that checks the parameters of the CEGAR algorithm to deduce
-if CEGAR is going to enter an \textit{infinite loop}.
+be seen in the algorithm. CEX is nothting more then the conunter example, i.e the path 
+to the error in the expanded ARG.
+One more point to mention is the \textit{Cex
+Monitor}. The Cex Monitor is another capability \toolTheta has that checks the
+parameters of the CEGAR algorithm to deduce if CEGAR is going to enter an
+\textit{infinite loop}.
 
 \input{content/implementation/CEGARAlgo.tex}
+The cegar aglorhtm is an infinit loop that is run until: 
+1. Abstraction after expanded the whole ARG did not found any error state. In other
+words abstracion unrolled (expanded completely) the ARG and it coudl not
+found a abstract path to an error. In this case the program is safe.
+2. The cex monitor deteced that cegar entered an infinit loop. In this case 
+we wont have any definit answer so teh result is Unknown.
+3. The refiner proved that the abstract path to an error is actually a real error prath. 
+In this case we found a path which leads to an error so our program is unsafe so return 
+unsafe.
+4. We run out fo time for the algorithm. In that case we catch the out\_of\_time expception
+and we return Unknown result.
 
-Below, we will show our \textit{extension} of the algorithm to perform
+Algorithm \ref{CEGARAlgoWithExtraction} is the\textit{extension} of the cegar
+algorithm to perform
 \textit{partial result extraction}.
-% \insert{implementation/cegarAlgoWithExtraction}
-As can be seen, different \textit{exceptions} are thrown depending on the point
-of execution where the algorithm is deemed \textit{insufficient} for the
-\textit{verification} task. Each one of these should be \textit{handled}
-accordingly. Currently, the two most important \textit{exceptions} occur when
-the \textit{timeout} happens and when the \textit{Cex Monitor} predicts an
-\textit{infinite loop}. For each of these \textit{exceptions}, we must decide
-on the appropriate action. To get an \textit{overapproximation} of the state at
-that location, we must unroll the whole \textit{ARG} (Abstract Reachability
-Graph). In other words, we must find every state \textit{reachable} with the
-given precision. This is what we do for both the \textit{Cex Monitor}
-\textit{exception} and the \textit{timeout exception}. After we unroll, we
-\textit{extract} the \textit{partial result} from the \textit{ARG} and return
-it for the next algorithm.
 
+Every time we return \textit{unknown} we alread explored some of the state
+space why not extract this infomation. All this information is contained in the
+ARG. To get an \textit{overapproximation} of the state at that location, we
+must unroll (find every state \textit{reachable} with the given precision)  
+the whole \textit{ARG} elase the approximation can be an underapproximation 
+of the real invariants. 
+\input{content/implementation/CEGARAlgoWithExtraction.tex}
+
+\section{Implementing Partial Result Injection}
+To understand partial result injection we have to frist udnerstand how \toolTheta 
+performs model checking. In fig \ref{ThetaPipeline} the parsing of the C program 
+to XCFA is shown, and then the applying of the XCFA passes to the XCFA. These passes 
+take the XCFA and change its content and structure. The purpose of the XCFA passes
+is to optimize and to clean up (ex remove empty edges, nodes) the XCFA.
+Passes are applied one after the other in pipeline fasion. 
+We apply our pass called `ApplyLocationInvariantsPass` which injects the
+invarints into the XCFA before the start of the second sequencial algorihtm in
+the protfolio.
+
+\myfig
+{0.54\linewidth}
+{figures/ThetaPipeline.pdf}
+{Schema showing the useage of XCFA passes inside sequencial protfolios}
+{ThetaPipeline}
+
+
+The algorithm \ref{ApplyLocationInvariantsPass} shows the way injection is performed 
+in the ApplyLocationInvariantsPass. The pass takes the XCFA and the invariatns
+$\mathcal{I}$ and for each location l in the invaritnt map it creates the partianl 
+node and the guard edges. Then makes every incoming edge point to the partial node 
+so the gurad edges havving the invaraints as assumtion is always taken when
+going to location 
+l.
+
+\input{content/implementation/ApplyLocationInvariantsPass.tex}
+
+\section{Implementing Iteration Time Heuristic}
 The next feature to implement in CEGAR is the \textit{iteration time
 heuristic}. To implement this algorithm, we must first implement the
 \textit{RLS Predictor}. Using composition, we will then create the
@@ -37,7 +83,8 @@ heuristic}. To implement this algorithm, we must first implement the
 % \insert{implementation/RLSPredictorUMLDiagram}
 
 This class will be used in the CEGAR algorithm shown above to predict
-the \textit{iteration time heuristic}. The implementation is shown below.
+the \textit{iteration time heuristic}. The implementation is shown on algorithm 
+\ref{CegarAlgoWithIterationTimeHeuristic}
 % \insert{implementation/cegarAlgoWithIterationTimeHeuristic}
 
 As can be seen above, we \textit{initialize} the \textit{RLS Predictor} with
@@ -61,3 +108,19 @@ have to decide if you want to unroll the current \textit{ARG}, which might be
 \textit{extremely large} (because of \textit{state space explosion}), or if you
 go back to your previous precision and unroll with a \textit{smaller
 precision}.
+
+
+
+% As can be seen, different \textit{exceptions} are thrown depending on the point
+% of execution where the algorithm is deemed \textit{insufficient} for the
+% \textit{verification} task. Each one of these should be \textit{handled}
+% accordingly. Currently, the two most important \textit{exceptions} occur when
+% the \textit{timeout} happens and when the \textit{Cex Monitor} predicts an
+% \textit{infinite loop}. For each of these \textit{exceptions}, we must decide
+% on the appropriate action. To get an \textit{overapproximation} of the state at
+% that location, we must unroll the whole \textit{ARG} (Abstract Reachability
+% Graph). In other words, we must find every state \textit{reachable} with the
+% given precision. This is what we do for both the \textit{Cex Monitor}
+% \textit{exception} and the \textit{timeout exception}. After we unroll, we
+% \textit{extract} the \textit{partial result} from the \textit{ARG} and return
+% it for the next algorithm.

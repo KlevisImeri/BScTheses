@@ -1,0 +1,25 @@
+\begin{algorithm}[H]
+\caption{Extract Location Invariants from ARG}
+\label{extract_invariants}
+
+\Input{
+  $ARG(
+    D_{\mathcal{L}}(
+      S_{\mathcal{L}}, 
+      \top_{\mathcal{L}}, 
+      \perp_{\mathcal{L}}, 
+      \sqsubseteq_{\mathcal{L}}, 
+      \text{expr}_{\mathcal{L}}
+    ),
+    \Pi,
+    \text{T}
+  )$}
+\Output{$\mathcal{I} : \mathcal{L} \to \mathcal{I}_{\mathcal{L}}$ \tcp*{Invariant map}}
+
+$\mathcal{I} := \text{Map}(L, \perp_{\mathcal{L}})$\;
+\ForEach{$n \in ARG.N$}{    
+    $(l, s) := n$ \tcp*{Node $n$ consist of location $l$ and state $s$}
+    $\mathcal{I}[l] := \mathcal{I}[l] \lor \text{expr}_{\mathcal{L}}(s)$\;
+}
+\Ret $\mathcal{I}$\;
+\end{algorithm}

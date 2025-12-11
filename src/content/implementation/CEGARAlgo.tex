@@ -1,14 +1,7 @@
-: abstract domain with locations\\
 \begin{algorithm}[H] \label{CEGARAlgo}
-\SetKwInput{KwInput}{input}
-\SetKwInput{KwOutput}{output}
-\SetKw{KwRet}{return}
-\SetKw{KwAnd}{and}
-\SetKw{KwTrue}{true}
-
 \caption{CEGAR algorithm in \toolTheta}
 
-\KwInput{
+\Input{
   $ARG(
     D_{\mathcal{L}}(
       S_{\mathcal{L}}, 
@@ -19,38 +12,37 @@
     ),
     \Pi,
     \text{T}
-  )$ \\
-  $\Pi_0$, \\ 
-  $\text{P}$
+  )$, $\Pi_0$, $\text{P}$
 }
-\KwOutput{Safe | Unsafe}
-
+\Output{(Safe | Unsafe | Unknown, Witness)}
+\;
 $ARG := (N := (l_0, \top), E := \emptyset, C := \emptyset)$\;
 $\Pi := \Pi_0$\;
+\;
 
-\While{\KwTrue}{
-    result, $ARG, :=$ \textsc{Abstraction}(ARG, $\Pi$) 
-    
-    \If{result = safe}{
-        \KwRet safe\;
+\Try{}{
+  \While{true}{
+    ($\text{RES}_{\text{abs}}$, $\text{ARG}_{\text{expanded}}$) := \textsc{Abstraction}(ARG, $\Pi$)\; 
+    \If{ $\text{RES}_{\text{abs}}$ = Safe }{
+      \Ret (Safe, \textsc{ExtractInv}($\text{ARG}_{\text{expanded}}$))
     }
-    \ElseIf{$cex \in CexSet$ \KwAnd $<ARG, \pi> \in ArgSet$}{
-        \KwRet inconclusive\;
+    \;
+    $\text{RES}_{\text{CexMon}}$ := \textsc{CexMonitor}($\text{ARG}_{\text{expanded}}$)\;
+    \If{$\text{RES}_{\text{CexMon}} = \text{infinit\_loop}$} {
+      \Ret (Unknow, \_)
     }
-    \Else{
-        $<ARG_{last}, \pi_{last}> := <ARG, \pi>$\;
-        
-        \tcp{Minor refinement modification required, so that we can explicitly add what counterexample to use}
-        result, $\pi, ARG :=$ \textsc{Refinement}($ARG, l_E, \pi, cex$)\;
-        
-        \If{result = unsafe}{
-            \KwRet unsafe\;
-        }
-        
-        $CexSet \leftarrow cex$\;
-        $ArgSet \leftarrow <ARG_{last}, \pi_{last}>$ \tcp*[f]{// We store the
-        ARG and precision in which the counterexample used in refinement was
-        found}
+    \;
+    ($\text{RES}_{\text{ref}}$, $\text{ARG}_{\text{pruned}}$, $\Pi_{\text{new}}$) 
+    := \textsc{Refinement}($\text{ARG}_{\text{expanded}}$, $\Pi$)\;
+    \If{$\text{RES}_{\text{ref}} = Unsafe$} {
+      \Ret (Unsafe,\textsc{ExtractCex}($\text{ARG}_{\text{expanded}}$)
     }
+    \;
+    (ARG, $\Pi$) := ($\text{ARG}_{\text{pruned}}$, $\Pi_{\text{new}}$)\;
+  }
 }
+\Catch{out\_of\_time}{
+  \KwRet (Unknow, \_)
+}
+
 \end{algorithm}

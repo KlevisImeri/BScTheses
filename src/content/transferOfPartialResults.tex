@@ -158,7 +158,7 @@ the number of path in a program often expands exponentially .
 
 Now, let's analyze the Abstract Reachability Graph (ARG) size. If we were to
 unroll the full ARG, we would explore all traversable states. However, CEGAR
-does not unroll the entire ARG; it only unrolls until the first error is found.
+does not expand the entire ARG; it only expands until the first error is found.
 The ARG size can give us information on how easily error states are found. A
 common issue with the ARG is that it can explode in size. This typically
 happens when all the easy to find error states have been discovered, by which
@@ -179,7 +179,7 @@ implicitly contained and combined within the iteration time.
     \item It resolves the issue with the ARG, where a state explosion could be
       offset by easily traversable states, because of simple SMT queries.
     \item It contains information about the easiness of finding errors. The
-      easier the error to find the smalle the iteration time, because the arg
+      easier the error to find the smaller the iteration time, because the expanded part of ARG
       is small.
     \item It includes the refinement time.
 \end{itemize}
@@ -191,7 +191,7 @@ As mentioned, because the traversable state space grows exponentially, the
 iteration time also has an exponential tendency. Our proposed algorithm
 operates according to the following steps:
 \begin{itemize}
-    \item A global upperbound timeout for the entire process is maintained.
+    \item A global upper bound timeout for the entire process is maintained.
     \item Upon the completion of each CEGAR iteration, a new data point is
       recorded, consisting of the iteration number and its measured execution
       time.
@@ -204,6 +204,7 @@ operates according to the following steps:
       algorithm is aborted; otherwise, the process repeats.
 \end{itemize}
 
+\input{figures/IterationTimeHeuristicAnim.tex}
 \input{figures/IterationTimeHeuristic.tex}
 
 \subsection*{Predicting State Space Explosion} \label{StateSpaceExplosion}
@@ -212,19 +213,33 @@ implementation employs a simple method: if the actual time for a CEGAR
 iteration is significantly larger than the predicted time, we assume a state
 space explosion has occurred.
 
-However, a more sophisticated approach would be to continuously monitor the
-time spent \textit{within} a single iteration. Since our RLS calculations are
-not computationally expensive, we can update the timeout prediction multiple
-times during a single CEGAR iteration as its execution time grows. This could
-be implemented by first retracting the last data point added to the RLS model
-(i.e., replacing $w(t)$ with $w(t-1)$ and $P(t)$ with $P(t-1)$) and then adding
-a new data point with the currently elapsed time for the ongoing iteration.
-This check could be performed, for example, each time the ARG exploration
-completes the expansion of a node.
-
-The main limitation of our current implementation is that updates occur only at
+A key limitation of the current implementation is that updates occur only at
 the end of each iteration, meaning a state space explosion can be detected only
-\textit{after} the costly iteration has finished. In contrast, the proposed
-\textit{continuous update} approach enables earlier and more accurate detection
-during the iteration, potentially preventing a complete timeout of the
-algorithm.
+\emph{after} the costly iteration has finished. To combat this issue, we
+constantly check if the current iteration time is significantly larger than the
+predicted time for this iteration. This is done by performing the state
+explosion check every time the ARG expands a node. This \emph{continuous check} approach 
+enables more accurate detection during the iteration, potentially preventing a timeout.
+
+\input{figures/RLSPredcitorContinous.tex}
+
+However, this solution still has an issue. When the prediction gets close to
+the timeout limit, there is not much distance between the prediction and the
+actual timeout. As a result, there is insufficient time to check for an
+explosion because the algorithm times out before the actual time becomes
+significantly larger than the predicted value. Figure
+\ref{ContinuousCheckLimitation} shows this problem by checking if the actual
+value is two times larger than predicted (that is, a multiplier of 2), which
+leads to a timeout because of the \emph{state space explosion}.
+
+\input{figures/ContinuousCheckLimitation.tex}
+
+
+Another issue is the need to adjust the \emph{multiplier}. A large multiplier
+makes the algorithm more \emph{cautious}, preventing it from timing out
+unnecessarily. In contrast, a small multiplier makes it more \emph{eager} to
+predict a timeout. As observed in the evaluation phase, a high multiplier
+results in high \emph{precision} but low \emph{recall}, whereas a smaller
+multiplier leads to lower \emph{precision} but higher \emph{recall}.
+
+\input{figures/SmallMultiplierIssue.tex}

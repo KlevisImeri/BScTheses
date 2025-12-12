@@ -67,11 +67,15 @@ benchmark set from the International Software Verification Competition
 contributions. The simplified partial result transfer mechanism, despite its
 simplicity, successfully solved 13 verification tasks that were previously
 unsolvable by the standalone algorithms, demonstrating its value on difficult
-problems. Furthermore, the online timeout prediction heuristic performed
-exceptionally well, achieving an F1 score of 0.77. The heuristic showed high
-reliability with a precision of 91.8\% and a specificity of 95.7\%, correctly
-identifying timeouts and non timeouts in the vast majority of cases. A lower
-recall of 66.5\% was observed, which is an understood consequence of the
-current end of iteration update strategy. Overall, the evaluation confirms that
-the proposed methods are practical and effective enhancements for cooperative
-algorithm portfolios.
+problems. 
+
+Furthermore, the online timeout prediction heuristic performed exceptionally
+well, achieving an F1 score of 0.77. The heuristic showed high reliability with
+a precision of 91.8\% and a specificity of 95.7\%, correctly identifying
+timeouts and non-timeouts in the vast majority of cases. A lower recall of
+66.5\% was observed, which is an understood consequence of the current
+update strategy at the end of iteration. This issue was addressed by introducing
+continuous SSE checks, which lowered the precision slightly to 81.1\% but
+brought a huge gain to the recall, increasing it to 86.2\%, resulting in an
+F1 score of 83\%. Overall, the evaluation confirms that the proposed methods
+are practical and effective enhancements for cooperative algorithm portfolios.

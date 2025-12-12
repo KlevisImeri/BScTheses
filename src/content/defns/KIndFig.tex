@@ -1,0 +1,74 @@
+\begin{figure}[H]
+  \centering 
+\scalebox{0.7}{
+  \begin{tikzpicture}[
+      font=\sffamily,
+      >=latex
+  ]
+
+      % --- Definitions for geometry ---
+      \def\circleRadius{0.4cm}
+      \coordinate (circle_top) at (0,0);
+      \def\kHeight{4}
+      \def\kWidth{2.5}
+      \coordinate (k_left) at (-\kWidth, -\kHeight);
+      \coordinate (k_right) at (\kWidth, -\kHeight);
+      \def\pHeight{1.5}
+      \def\pWidth{3.3}
+      \coordinate (p_left) at (-\pWidth, -\kHeight - \pHeight);
+      \coordinate (p_right) at (\pWidth, -\kHeight - \pHeight);
+      \def\bHeight{1.5}
+      \def\bWidth{4}
+      \coordinate (bottom_left) at (-\bWidth, -\kHeight - \pHeight - \bHeight);
+      \coordinate (bottom_right) at (\bWidth, -\kHeight - \pHeight - \bHeight);
+
+      % --- Use a scope for clipping and filling ---
+      \begin{scope}
+          % 1. Create a "stencil" of the entire cone shape. Nothing will be drawn outside this path.
+          \clip (circle_top) -- (bottom_left) to[out=-10, in=190] (bottom_right) -- cycle;
+
+          % 2. Fill the layers. The clipping path will ensure the edges are perfectly straight.
+          % The paths here can be simpler as the clip handles the main boundaries.
+          \fill[red!50] (circle_top) -- (k_left) to[out=-15, in=195] (k_right) -- cycle;
+          \fill[violet!40] (k_left) -- (p_left) to[out=-10, in=190] (p_right) -- (k_right) to[out=195, in=-15] (k_left);
+          \fill[green!50] (p_left) -- (bottom_left) to[out=-10, in=190] (bottom_right) -- (p_right) to[out=190, in=-10] (p_left);
+          \draw[thick] (k_left) to[out=-15, in=195] (k_right);
+          \draw[thick] (p_left) to[out=-10, in=190] (p_right);
+      \end{scope}
+
+      % --- 3. Draw the Outlines (after filling) ---
+      % These are drawn *outside* the scope so they are not affected by the clip.
+      \draw[thick] (circle_top) -- (bottom_left);
+      \draw[thick] (circle_top) -- (bottom_right);
+      \draw[thick] (bottom_left) to[out=-10, in=190] (bottom_right);
+
+      % --- 4. The Initial State (Top Circle) ---
+      \node[circle, draw, thick, fill=white, minimum size=\circleRadius*2] (init) at (0,0) {};
+
+      % --- 5. The Brace and Label ---
+      \draw[decorate, decoration={calligraphic brace, amplitude=6pt, raise=4pt}, thick]
+        (k_right) -- (p_right)
+          node[midway, sloped, above=6pt, align=center] {Next Step $k+1$};
+      \draw[decorate, decoration={calligraphic brace, amplitude=8pt, raise=4pt}, thick]
+        (circle_top) -- (k_right)
+          node[midway, sloped, above=6pt, align=center] {Paths of length $k$};
+
+      \coordinate (target_node) at (1.5, -6.3);
+
+      % Draw the squiggly path
+      \draw[thick, ->] plot [smooth, tension=0.7] coordinates {
+          (0, -0.4)       % Start
+          (-0.7, -1.9)    % Swing Left
+          (0.5, -3.2)     % Swing Right
+          (-0.3, -4.8)    % Swing Left (crossing boundary)
+          (target_node)   % End at new node
+      };
+
+      % Draw the new circle node (Red fill)
+      \node[circle, draw, thick, fill=green!30, minimum size=\circleRadius*2] at (target_node) {};
+  \end{tikzpicture}
+}
+  \caption{An abstract illustration of the K-Induction \emph{inductive step}, which
+  attempts to prove a safety property for paths of length $> k+1$.}
+  \label{KIndFig}
+\end{figure}

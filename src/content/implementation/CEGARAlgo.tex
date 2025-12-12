@@ -12,10 +12,12 @@
     ),
     \Pi,
     \text{T}
-  )$, $\Pi_0$, $\text{P}$
+  )$, $\Pi_0$, $\text{P}$, Timeout
 }
 \Output{(Safe | Unsafe | Unknown, Witness)}
 \;
+ST := StopeWatch(max=Timeout)\;
+\textsc{Start}(ST)\;
 $ARG := (N := (l_0, \top), E := \emptyset, C := \emptyset)$\;
 $\Pi := \Pi_0$\;
 \;
@@ -28,7 +30,7 @@ $\Pi := \Pi_0$\;
     }
     \;
     $\text{RES}_{\text{CexMon}}$ := \textsc{CexMonitor}($\text{ARG}_{\text{expanded}}$)\;
-    \If{$\text{RES}_{\text{CexMon}} = \text{infinit\_loop}$} {
+    \If{$\text{RES}_{\text{CexMon}} = \text{InfinitLoop}$} {
       \Ret (Unknow, \_)
     }
     \;
@@ -41,7 +43,7 @@ $\Pi := \Pi_0$\;
     (ARG, $\Pi$) := ($\text{ARG}_{\text{pruned}}$, $\Pi_{\text{new}}$)\;
   }
 }
-\Catch{out\_of\_time}{
+\Catch{OutOfTime}{
   \KwRet (Unknow, \_)
 }
 

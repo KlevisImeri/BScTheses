@@ -1,0 +1,70 @@
+\begin{algorithm}[H] \label{CegarAlgoWithIterationTimeHeuristic}
+\caption{CEGAR algorithm with Iteration Time Heuristic}
+
+\Input{
+  $ARG(
+    D_{\mathcal{L}}(
+      S_{\mathcal{L}}, 
+      \top_{\mathcal{L}}, 
+      \perp_{\mathcal{L}}, 
+      \sqsubseteq_{\mathcal{L}}, 
+      \text{expr}_{\mathcal{L}}
+    ),
+    \Pi,
+    \text{T}
+  )$, $\Pi_0$, $\text{P}$, Timeout
+
+}
+\Output{(Safe | Unsafe | Partial, Witness)}
+\;
+ST := StopeWatch(max=Timeout)\;
+\textsc{Start}(ST)\;
+$ARG := (N := (l_0, \top), E := \emptyset, C := \emptyset)$\;
+$\Pi := \Pi_0$\;
+\HighLight{$\text{RLS}_{exp} := (w=1.7,\text{P}_{cov}=1000,\lambda=0.96)$}\;
+\HighLight{$x_{t+1} := \textsc{Predict}(y_0=200)$}\;
+\HighLight{$\textsc{CheckExplosion}:= \textsc{GetCurrentTime}(\text{ST}) > x_{t+1}\cdot \text{multiplier}$}\;
+
+
+
+\;
+\Try{}{
+  \While{true}{
+    ($\text{RES}_{\text{abs}}$, $\text{ARG}_{\text{expanded}}$) := \textsc{Abstraction}(ARG, $\Pi$, \HighLight{\textsc{CheckExplosion}})\; 
+    \If{ $\text{RES}_{\text{abs}}$ = Safe }{
+      \Ret (Safe, \textsc{ExtractInv}($\text{ARG}_{\text{expanded}}$))
+    } 
+    \ElseIf{ \HighLight{$\text{RES}_{\text{abs}}$ = StateSpaceExplosion} } {
+      \HighLight{$\text{ARG}_{\text{unrolled}} = $\textsc{Unroll}($\text{ARG}_{\text{expanded}}$)}\;
+      \Ret \HighLight{(Partial, \textsc{ExtractInv}($\text{ARG}_{\text{unrolled}}$))}
+    }
+    \;
+    $\text{RES}_{\text{CexMon}}$ := \textsc{CexMonitor}($\text{ARG}_{\text{expanded}}$)\;
+    \If{$\text{RES}_{\text{CexMon}} = \text{InfinitLoop}$} {
+      $\text{ARG}_{\text{unrolled}} = $\textsc{Unroll}($\text{ARG}_{\text{expanded}}$)\;
+      \Ret (Partial, \textsc{ExtractInv}($\text{ARG}_{\text{unrolled}}$))
+    }
+    \;
+    ($\text{RES}_{\text{ref}}$, $\text{ARG}_{\text{pruned}}$, $\Pi_{\text{new}}$) 
+    := \textsc{Refinement}($\text{ARG}_{\text{expanded}}$, $\Pi$)\;
+    \If{$\text{RES}_{\text{ref}} = Unsafe$} {
+      \Ret (Unsafe,\textsc{ExtractCex}($\text{ARG}_{\text{expanded}}$)
+    }
+    \;
+    \HighLight{$y_{t+1} = \textsc{GetCurrentTime}(\text{ST})$}\;
+    \HighLight{$\textsc{Update}(\text{RLS}_{exp},(x_{t+1}, y_{t+1}))$}\;
+    \HighLight{$x_{t+1} = \textsc{Predict}(y_{t+1})$}\;
+    \If{ \HighLight {$x_{t+1} >$ Timeout} } {
+      \HighLight{$\text{ARG}_{\text{unrolled}} = $\textsc{Unroll}($\text{ARG}_{\text{expanded}}$)}\;
+      \Ret \HighLight{(Partial, \textsc{ExtractInv}($\text{ARG}_{\text{unrolled}}$))}
+    }
+    \;
+    (ARG, $\Pi$) := ($\text{ARG}_{\text{pruned}}$, $\Pi_{\text{new}}$)\;
+  }
+}
+\Catch{OutOfTime}{
+  $\text{ARG}_{\text{unrolled}} = $\textsc{Unroll}($\text{ARG}_{\text{expanded}}$)\;
+  \Ret (Partial, \textsc{ExtractInv}($\text{ARG}_{\text{unrolled}}$))
+}
+
+\end{algorithm}

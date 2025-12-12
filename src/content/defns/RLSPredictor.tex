@@ -1,4 +1,4 @@
-\section{One Dimensional Recursive Least Squares Predictor}
+\section{One Dimensional Recursive Least Squares Predictor} \label{RLSPredictor}
 
 Suppose we have a set of data points, $(x_1, y_1), \dots, (x_t, y_t)$,
 collected sequentially up to the current time $t$. For each point, $x_i$ is the
@@ -73,11 +73,11 @@ $$ w(t)=w(t-1) + k(t)e(t) $$
 The \textit{covariance term}, $P(t)$, represents the uncertainty of our weight estimate. In other words, it reflects our confidence in the prediction. A higher covariance (greater uncertainty) leads to a larger gain, resulting in a more significant update to the weight. Conversely, a smaller covariance indicates more certainty, resulting in a smaller gain and a more subtle weight adjustment.
 
 For these equations to work, we must initialize the model with starting values
-for the weight, $w(0)$, and the covariance, $P(0)$, and also specify the
+for the weight, $w_0$, and the covariance, $P_0$, and also specify the
 forgetting factor, $\lambda$.
 \begin{itemize}
-    \item The initial weight, $w(0)$, can be chosen based on prior knowledge, but is often set to zero if no information is available.
-    \item We must start with a high initial covariance, $P(0)$, to reflect high initial uncertainty.
+    \item The initial weight, $w_0$, can be chosen based on prior knowledge, but is often set to one if no information is available.
+    \item We must start with a high initial covariance, $P_0$, to reflect high initial uncertainty.
     \item The forgetting factor, $\lambda$, is usually chosen to be between 0.9 and 1.0. A value of 1 means no forgetting, while a value like 0.9 represents a high forgetting rate, as the influence of older data points decays quickly.
 \end{itemize}
 

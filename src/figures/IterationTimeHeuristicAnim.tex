@@ -1,0 +1,174 @@
+\begin{figure}[H]
+    \centering
+    % Global definition for scaling
+    \def\xunit{1.1} 
+    \def\timeouty{8}
+
+    % --- SUBFIGURE 1: Iteration 4 (Predicting 5) ---
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \resizebox{\linewidth}{!}{
+        \begin{tikzpicture}
+            % Axes
+            \draw[->, thick] (-0.2*\xunit,0) -- (9.5*\xunit,0) node[below, pos=0.95, scale=1.2] {Iteration};
+            \draw[->, thick] (0,-0.2) -- (0,9.5) node[above left, scale=1.2] {Time};
+            \foreach \x in {0,...,8} \draw (\x*\xunit, 0.1) -- (\x*\xunit, -0.1) node[below] {$\x$};
+            
+            % Timeout line
+            \draw[black, thick] (-0.2*\xunit, \timeouty) -- (9.5*\xunit, \timeouty);
+            \node[black, above left, scale=1.2] at (0, \timeouty) {Timeout};
+
+            % Past Data points (1 to 4)
+            \coordinate (p1) at (1*\xunit, 0.8);
+            \coordinate (p2) at (2*\xunit, 1.2);
+            \coordinate (p3) at (3*\xunit, 1.5);
+            \coordinate (p4) at (4*\xunit, 2.8);
+            \foreach \p in {p1, p2, p3, p4} \fill[black] (\p) circle (2.5pt);
+
+            % RLS Curve (Fit to 1-4)
+            \draw[blue, dashed, thick, domain=0:5.8, samples=100] plot (\x*\xunit, {0.45*exp(0.48*\x)});
+
+            % Comparison at Iteration 5
+            \coordinate (pred5) at (5*\xunit, {0.45*exp(0.48*5)}); 
+            \coordinate (act5) at (5*\xunit, 4.5);                
+
+            % Points
+            \fill[blue] (pred5) circle (3pt);
+            \fill[red] (act5) circle (3pt);
+
+            % Label MOVED RIGHT to avoid overlap
+            \node at (6.3*\xunit, 4.7) [scale=1.5] {$(\textcolor{blue}{x_5}, \textcolor{red}{y_5})$};
+        \end{tikzpicture}
+        }
+        \caption{State after Iteration 4 (Predicting 5)}
+    \end{subfigure}
+    \hfill
+    % --- SUBFIGURE 2: Iteration 5 (Predicting 6) ---
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \resizebox{\linewidth}{!}{
+        \begin{tikzpicture}
+            % Axes
+            \draw[->, thick] (-0.2*\xunit,0) -- (9.5*\xunit,0) node[below, pos=0.95, scale=1.2] {Iteration};
+            \draw[->, thick] (0,-0.2) -- (0,9.5) node[above left, scale=1.2] {Time};
+            \foreach \x in {0,...,8} \draw (\x*\xunit, 0.1) -- (\x*\xunit, -0.1) node[below] {$\x$};
+            \draw[black, thick] (-0.2*\xunit, \timeouty) -- (9.5*\xunit, \timeouty);
+            \node[black, above left, scale=1.2] at (0, \timeouty) {Timeout};
+
+            % Past Data points (1 to 5)
+            \coordinate (p1) at (1*\xunit, 0.8);
+            \coordinate (p2) at (2*\xunit, 1.2);
+            \coordinate (p3) at (3*\xunit, 1.5);
+            \coordinate (p4) at (4*\xunit, 2.8);
+            \coordinate (p5) at (5*\xunit, 4.5);
+            \foreach \p in {p1, p2, p3, p4, p5} \fill[black] (\p) circle (2.5pt);
+
+            % RLS Curve (Fit to 1-5)
+            \draw[blue, dashed, thick, domain=0:6.8, samples=100] plot (\x*\xunit, {0.6*exp(0.4*\x)});
+
+            % Comparison at Iteration 6
+            \coordinate (pred6) at (6*\xunit, {0.6*exp(0.4*6)}); 
+            \coordinate (act6) at (6*\xunit, 4.8);               
+
+            % Points
+            \fill[blue] (pred6) circle (3pt);
+            \fill[red] (act6) circle (3pt);
+
+            \node at (6.7*\xunit, 5.7) [scale=1.5] {$(\textcolor{blue}{x_6}, \textcolor{red}{y_6})$};
+        \end{tikzpicture}
+        }
+        \caption{State after Iteration 5 (Predicting 6)}
+    \end{subfigure}
+
+    \vspace{0.5cm}
+
+    % --- SUBFIGURE 3: Iteration 6 (Predicting 7) ---
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \resizebox{\linewidth}{!}{
+        \begin{tikzpicture}
+            % Axes
+            \draw[->, thick] (-0.2*\xunit,0) -- (9.5*\xunit,0) node[below, pos=0.95, scale=1.2] {Iteration};
+            \draw[->, thick] (0,-0.2) -- (0,9.5) node[above left, scale=1.2] {Time};
+            \foreach \x in {0,...,8} \draw (\x*\xunit, 0.1) -- (\x*\xunit, -0.1) node[below] {$\x$};
+            \draw[black, thick] (-0.2*\xunit, \timeouty) -- (9.5*\xunit, \timeouty);
+            \node[black, above left, scale=1.2] at (0, \timeouty) {Timeout};
+
+            % Past Data points (1 to 6)
+            \coordinate (p1) at (1*\xunit, 0.8);
+            \coordinate (p2) at (2*\xunit, 1.2);
+            \coordinate (p3) at (3*\xunit, 1.5);
+            \coordinate (p4) at (4*\xunit, 2.8);
+            \coordinate (p5) at (5*\xunit, 4.5);
+            \coordinate (p6) at (6*\xunit, 4.8); 
+            \foreach \p in {p1, p2, p3, p4, p5, p6} \fill[black] (\p) circle (2.5pt);
+
+            % RLS Curve (Fit to 1-6)
+            \draw[blue, dashed, thick, domain=0:7.8, samples=100] plot (\x*\xunit, {0.9*exp(0.28*\x)});
+
+            % Comparison at Iteration 7
+            \coordinate (pred7) at (7*\xunit, {0.9*exp(0.28*7)}); 
+            \coordinate (act7) at (7*\xunit, 6.5);                
+
+            % Points
+            \fill[blue] (pred7) circle (3pt);
+            \fill[red] (act7) circle (3pt);
+
+            \node at (8*\xunit, 6.4) [scale=1.5] {$(\textcolor{blue}{x_7}, \textcolor{red}{y_7})$};
+        \end{tikzpicture}
+        }
+        \caption{State after Iteration 6 (Predicting 7)}
+    \end{subfigure}
+    \hfill
+    % --- SUBFIGURE 4: Iteration 7 (Predicting 8) ---
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \resizebox{\linewidth}{!}{
+        \begin{tikzpicture}
+            % Axes
+            \draw[->, thick] (-0.2*\xunit,0) -- (9.5*\xunit,0) node[below, pos=0.95, scale=1.2] {Iteration};
+            \draw[->, thick] (0,-0.2) -- (0,9.5) node[above left, scale=1.2] {Time};
+            \foreach \x in {0,...,8} \draw (\x*\xunit, 0.1) -- (\x*\xunit, -0.1) node[below] {$\x$};
+            \draw[black, thick] (-0.2*\xunit, \timeouty) -- (9.5*\xunit, \timeouty);
+            \node[black, above left, scale=1.2] at (0, \timeouty) {Timeout};
+
+            % Past Data points (1 to 7)
+            \coordinate (p1) at (1*\xunit, 0.8);
+            \coordinate (p2) at (2*\xunit, 1.2);
+            \coordinate (p3) at (3*\xunit, 1.5);
+            \coordinate (p4) at (4*\xunit, 2.8);
+            \coordinate (p5) at (5*\xunit, 4.5);
+            \coordinate (p6) at (6*\xunit, 4.8);
+            \coordinate (p7) at (7*\xunit, 6.5);
+            \foreach \p in {p1, p2, p3, p4, p5, p6, p7} \fill[black] (\p) circle (2.5pt);
+
+            % RLS Curve (Fit to 1-7)
+            \draw[blue, dashed, thick, domain=0:8.2, samples=100] plot (\x*\xunit, {0.8*exp(0.3*\x)});
+
+            % Comparison at Iteration 8
+            \coordinate (pred8) at (8*\xunit, {0.8*exp(0.3*8)}); 
+            \coordinate (act8) at (8*\xunit, 9.2);               
+
+            % Vertical Red Dashed Line
+            \draw[red, dashed, thick] (8*\xunit,0) -- (act8);
+
+            % Points
+            \fill[blue] (pred8) circle (3pt);
+            \fill[red] (act8) circle (3pt);
+
+            % Label (Kept as is)
+            \node at (6.9*\xunit, 9.0) [scale=1.5] {$(\textcolor{blue}{x_8}, \textcolor{red}{y_8})$};
+        \end{tikzpicture}
+        }
+        \caption{State after Iteration 7 (Predicting 8)}
+    \end{subfigure}
+
+    \caption{Step-by-step \emph{evolution} of the RLS heuristic. The black dots
+    represent previous iteration times, and the dashed blue curve is the
+    \emph{fitted model}. The blue dot shows the \emph{prediction} for the next
+    step, while the red dot indicates the \emph{actual value} of the iteration time
+    measured. The coordinates $(\textcolor{blue}{x_i}, \textcolor{red}{y_i})$
+    represent the data point for that step, which is fed to the RLS algorithm to
+    update the model online.}
+    \label{fig:rls_steps}
+\end{figure}

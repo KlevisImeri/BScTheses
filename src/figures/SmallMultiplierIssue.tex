@@ -1,0 +1,89 @@
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        % Define the horizontal unit spacing and timeout height
+        \def\xunit{1.3}
+        \def\timeouty{8}
+
+        % Axes
+        \draw[->, thick] (-0.2*\xunit,0) -- (9.5*\xunit,0) node[below, pos=0.95] {Iteration};
+        \draw[->, thick] (0,-0.2) -- (0,9.5) node[above left] {Time};
+
+        % Ticks on x-axis
+        \foreach \x in {0,...,8} {
+            \draw (\x*\xunit, 0.1) -- (\x*\xunit, -0.1) node[below] {$\x$};
+        }
+
+        % Timeout line and label
+        \draw[black, thick] (-0.2*\xunit, \timeouty) -- (9.5*\xunit, \timeouty);
+        \node[black, above left] at (0, \timeouty) {Timeout};
+
+        % --- DATA ---
+        % Historical Data points (1-4) - Black
+        \coordinate (p1) at (1*\xunit, 0.8);
+        \coordinate (p2) at (2*\xunit, 1.2);
+        \coordinate (p3) at (3*\xunit, 1.5);
+        \coordinate (p4) at (4*\xunit, 2.8); 
+        \foreach \p in {p1, p2, p3, p4} {
+            \fill[black] (\p) circle (2.5pt);
+        }
+
+        % --- RLS PREDICTION ---
+        % Curve: y = 0.6 * exp(0.35 * x)
+        \draw[blue, dashed, thick, domain=0:5.5, samples=100] plot (\x*\xunit, {0.6*exp(0.35*\x)});
+
+        % Predicted Point (Iteration 5)
+        \def\predy{3.45}
+        \coordinate (pred5) at (5*\xunit, \predy);
+        \fill[blue] (pred5) circle (3pt);
+        
+        % Label x_5 (Blue)
+        \node[left, xshift=-4pt] at (pred5) {\textcolor{blue}{$x_5$}};
+
+        % --- SMALL MULTIPLIER VISUALIZATION ---
+        
+        % 1. The Low Threshold Line (1.3 * x_5)
+        % y = 1.3 * 3.45 = 4.48
+        \def\thresholdy{4.5} 
+        \draw[blue, thick] (4.0*\xunit, \thresholdy) -- (6.0*\xunit, \thresholdy);
+        
+        % Label for the blue line (Black, Left side) indicating small multiplier
+        \node[black, anchor=east, xshift=-3pt] at (4.0*\xunit, \thresholdy) {$1.3 \times x_5$};
+
+        % 2. The Continuous Checks (Red dots)
+        % Start from p4 (2.8) and go up
+        \foreach \y in {2.8, 3.3, 3.8, 4.3} {
+            \fill[red!30] (5*\xunit, \y) circle (2pt);
+        }
+        
+        % 3. The False Positive Trigger
+        % Just above the threshold (4.5)
+        \coordinate (trigger_point) at (5*\xunit, 4.7);
+        \fill[red] (trigger_point) circle (3pt);
+        \node[red, right, yshift=2pt, scale=0.8] at (trigger_point) {False Positive};
+
+        % 4. The Actual "Good" y_5
+        % Placed at 6.5. This is BELOW the timeout (8.0).
+        % It represents a valid solution that was missed.
+        \coordinate (y5_actual) at (5*\xunit, 6.5);
+        \fill[black!30!green] (y5_actual) circle (3pt); % Greenish to indicate "Good/Valid"
+        
+        % Label y_5
+        \node[right, xshift=4pt] at (y5_actual) {\textcolor{black!30!green}{$y_5$} \small (Safety Proven)};
+
+        % --- ANNOTATIONS ---
+        
+        % Dashed line showing gap between abort and success
+        \draw[->, black!30!green, dashed] (trigger_point) -- (y5_actual);
+        
+        % Continuous checks arrow
+        \draw[->, gray, thin] (5.8*\xunit, 2.8) -- (5.2*\xunit, 2.8) node[right, pos=0, align=left, scale=0.8] {Continuous\\checks};
+
+    \end{tikzpicture}
+    \caption{Illustration of the risk of a small multiplier (High Recall, Low
+    Precision). Here, a multiplier of $1.3$ sets the threshold too close to the
+    prediction $x_5$. The heuristic aggressively aborts the iteration (False
+    Positive), incorrectly assuming a state space explosion. However, the
+    actual iteration time $y_5$ (green dot) would have been well within timeout limit.}
+    \label{SmallMultiplierIssue}
+\end{figure}

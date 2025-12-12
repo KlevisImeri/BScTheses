@@ -12,10 +12,12 @@
     ),
     \Pi,
     \text{T}
-  )$, $\Pi_0$, $\text{P}$
+  )$, $\Pi_0$, $\text{P}$, Timeout
 }
 \Output{(Safe | Unsafe | Partial, Witness)}
 \;
+ST := StopeWatch(max=Timeout)\;
+\textsc{Start}(ST)\;
 $ARG := (N := (l_0, \top), E := \emptyset, C := \emptyset)$\;
 $\Pi := \Pi_0$\;
 \;
@@ -28,9 +30,9 @@ $\Pi := \Pi_0$\;
     }
     \;
     $\text{RES}_{\text{CexMon}}$ := \textsc{CexMonitor}($\text{ARG}_{\text{expanded}}$)\;
-    \If{$\text{RES}_{\text{CexMon}} = \text{infinit\_loop}$} {
+    \If{$\text{RES}_{\text{CexMon}} = \text{InfinitLoop}$} {
       \HighLight{$\text{ARG}_{\text{unrolled}} = $\textsc{Unroll}($\text{ARG}_{\text{expanded}}$)}\;
-      \Ret (\HighLight{Partial}, \HighLight{\textsc{ExtractInv}($\text{ARG}_{\text{unrolled}}$)})
+      \Ret \HighLight{(Partial, \textsc{ExtractInv}($\text{ARG}_{\text{unrolled}}$))}
     }
     \;
     ($\text{RES}_{\text{ref}}$, $\text{ARG}_{\text{pruned}}$, $\Pi_{\text{new}}$) 
@@ -42,9 +44,9 @@ $\Pi := \Pi_0$\;
     (ARG, $\Pi$) := ($\text{ARG}_{\text{pruned}}$, $\Pi_{\text{new}}$)\;
   }
 }
-\Catch{out\_of\_time}{
+\Catch{OutOfTime}{
   \HighLight{$\text{ARG}_{\text{unrolled}} = $\textsc{Unroll}($\text{ARG}_{\text{expanded}}$)}\;
-  \Ret (\HighLight{Partial}, \HighLight{\textsc{ExtractInv}($\text{ARG}_{\text{unrolled}}$)})
+  \Ret \HighLight{(Partial, \textsc{ExtractInv}($\text{ARG}_{\text{unrolled}}$))}
 }
 
 \end{algorithm}

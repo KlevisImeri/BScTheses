@@ -1,0 +1,84 @@
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        % Define the horizontal unit spacing and timeout height
+        \def\xunit{1.3}
+        \def\timeouty{8}
+
+        % Axes - Extended Y to 10 to show the high threshold line
+        \draw[->, thick] (-0.2*\xunit,0) -- (9.5*\xunit,0) node[below, pos=0.95] {Iteration};
+        \draw[->, thick] (0,-0.2) -- (0,10) node[above left] {Time};
+
+        % Ticks on x-axis
+        \foreach \x in {0,...,8} {
+            \draw (\x*\xunit, 0.1) -- (\x*\xunit, -0.1) node[below] {$\x$};
+        }
+
+        % Timeout line and label
+        \draw[black, thick] (-0.2*\xunit, \timeouty) -- (9.5*\xunit, \timeouty);
+        \node[black, above left] at (0, \timeouty) {Timeout};
+
+        % --- DATA ---
+        % Historical Data points (1-5) - Black
+        \coordinate (p1) at (1*\xunit, 0.8);
+        \coordinate (p2) at (2*\xunit, 1.2);
+        \coordinate (p3) at (3*\xunit, 1.5);
+        \coordinate (p4) at (4*\xunit, 2.8); 
+        \coordinate (p5) at (5*\xunit, 4.5);
+        \foreach \p in {p1, p2, p3, p4, p5} {
+            \fill[black] (\p) circle (2.5pt);
+        }
+
+        % --- RLS PREDICTION ---
+        % Curve: y = 0.8 * exp(0.3 * x)
+        % At x=6: y = 0.8 * exp(1.8) = 0.8 * 6.05 = 4.84
+        \draw[blue, dashed, thick, domain=0:6.5, samples=100] plot (\x*\xunit, {0.8*exp(0.3*\x)});
+
+        % Predicted Point (Iteration 6)
+        % y = 4.84
+        \def\predy{4.84}
+        \coordinate (pred6) at (6*\xunit, \predy);
+        \fill[blue] (pred6) circle (3pt);
+        
+        % Label (x_6, y_6) with COLORS
+        \node[right, xshift=4pt] at (pred6) {$(\textcolor{blue}{x_6}, \textcolor{red}{y_6})$};
+
+        % --- CONTINUOUS CHECK VISUALIZATION ---
+        
+        % 1. The Threshold Line (2 * x_6)
+        % y = 2 * 4.84 = 9.68
+        \def\thresholdy{9.68} 
+        \draw[blue, thick] (5.0*\xunit, \thresholdy) -- (7.0*\xunit, \thresholdy);
+        
+        % Label for the blue line (Black, Left side)
+        \node[black, anchor=east, xshift=-3pt] at (5.0*\xunit, \thresholdy) {$2 \times x_6$};
+
+        % 2. The Continuous Checks (Red dots)
+        % Start from y level of p5 (4.5) and go up towards the timeout
+        % They stop at y=8 because the timeout happens
+        \foreach \y in {4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5} {
+            \fill[red!30] (6*\xunit, \y) circle (2pt);
+        }
+        
+        % The final check HITS THE TIMEOUT (y=8)
+        \coordinate (timeout_point) at (6*\xunit, \timeouty);
+        \fill[red] (timeout_point) circle (3pt);
+
+        % --- ANNOTATIONS ---
+        
+        % Arrow pointing to the red dots
+        \draw[->, gray, thin] (6.8*\xunit, 6.0) -- (6.2*\xunit, 6.0) node[right, pos=0, align=left, scale=0.8] {Continuous\\checks};
+        
+        % Label for the Timeout event
+        \node[red, above left, scale=0.9, align=right] at (timeout_point) {Timeout happened\\(Threshold not reached)};
+
+    \end{tikzpicture}
+    \caption{Illustration of the limitation of the continuous check heuristic
+    at Iteration 6. The RLS model predicts $x_6$ (blue dot).
+    Consequently, the explosion threshold $2 \times x_6$ (blue
+    line) is significantly higher than the timeout limit. The
+    continuous checks (red dots) hit the timeout wall before they can reach the
+    threshold, resulting in a standard timeout rather than a state space
+    explosion detection.}
+    \label{ContinuousCheckLimitation}
+\end{figure}

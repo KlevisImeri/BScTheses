@@ -115,7 +115,7 @@ As it can be seen Expli Value Abstaction only uses the equal operation to repres
 negatoin and the and operta (which usin this you can make the equal x>0 and not x>2), while the boolean predicate also 
 has the power of or. The expresoin power goes up but the computatoin cost for the transition function also goes up.
 
-\subsection{Abstraction with Locatoins}
+\subsection{Abstraction with Locations}
 
 In the context of the XCFA, it is essential to track not only the abstract
 state ($s$) but also the program locations ($l$). This is necessary because the
@@ -171,9 +171,9 @@ If the same precision is used for all locations, this is knows as \textbf{global
 It follows that the global precision strategy is merely a special case of the
 more general local precision approach.
 
-\begin{definition}[Transfer Function with Locatoins~\cite{HajduCegar}]
+\begin{definition}[Transfer Function with Locations~\cite{HajduCegar}]
 Let $\mathcal{L}$ be the set of locations from an Formal Model, S be a set ob Abstract States, $\Pi_{\mathcal{L}}$ be a
-  precision dependin in location and $\mathrm{Ops}$ a set of operations, then the transfer function with Locatoins is
+  precision dependin in location and $\mathrm{Ops}$ a set of operations, then the transfer function with Locations is
   $T_{\mathcal{L}}: S_{\mathcal{L}} \times \mathrm{Ops} \times \Pi_{\mathcal{L}} \to 2^{S_{\mathcal{L}}}$.
 \end{definition}
 

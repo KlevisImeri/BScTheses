@@ -1,5 +1,5 @@
 DOCUMENT=thesis
-#MODE=-interaction=batchmode
+#MODE=-file-line-error -interaction=nonstopmode --cnf-line 
 
 convert_mermaid:
 	@echo "Checking Mermaid diagrams for updates..."
@@ -56,10 +56,10 @@ pdflatex: compile_pdflatex
 	mv $(DOCUMENT)-pdflatex.pdf ../pdf/$(DOCUMENT).pdf
 
 compile_pdflatex: convert_mermaid convert_dot
-	pdflatex $(MODE) $(DOCUMENT)
+	pdflatex $(MODE) $(DOCUMENT) | texlogfilter --no-box
 	bibtex $(DOCUMENT)
-	pdflatex $(MODE) $(DOCUMENT)
-	pdflatex $(MODE) $(DOCUMENT)
+	pdflatex $(MODE) $(DOCUMENT) | texlogfilter --no-box
+	pdflatex $(MODE) $(DOCUMENT) | texlogfilter --no-box
 	mv $(DOCUMENT).pdf $(DOCUMENT)-pdflatex.pdf
 
 lualatex: compile_lualatex

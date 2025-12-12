@@ -1,4 +1,4 @@
-\chapter{Implementation Details}
+\chapter{Implementation Details} \label{Implementation Details}
 
 Both the \textit{partial result transfer} and the \textit{iteration time
 heuristic} were implemented in the CEGAR algorithm of the \toolTheta
@@ -6,121 +6,153 @@ framework.
 
 \section{Implementing Partial Result Extraction}
 
-First, we have to talk about the algorihtm \ref{extract_invariants}
-for extracting the location invariants from the ARG.
-The algorthms tranversing the nodes of the arg and ors together the abstract 
-states at each locatino, effectively creating a map of the invariatns at each 
-location.
+First, we must discuss algorithm \ref{extract_invariants} for
+extracting location invariants from the ARG. The algorithm traverses the nodes
+of the ARG and combines by OR-ing the abstract states at each location, effectively
+creating a map of the \emph{invariants} for every location.
 \input{content/implementation/LocationExtractionAlgo.tex}
 
-The algorithm \ref{CEGARAlgo} is the implementatoin of CEGAR algorihtm in \toolTheta.
-The two phases, Abstraction and Refinement, can both clearly
-be seen in the algorithm. CEX is nothting more then the conunter example, i.e the path 
-to the error in the expanded ARG.
-One more point to mention is the \textit{Cex
-Monitor}. The Cex Monitor is another capability \toolTheta has that checks the
-parameters of the CEGAR algorithm to deduce if CEGAR is going to enter an
-\textit{infinite loop}.
+Algorithm \ref{CEGARAlgo} is the implementation of the CEGAR algorithm in
+\toolTheta. Its two main phases, \emph{Abstraction} and \emph{Refinement}, can
+be clearly identified. CEX is nothing more than the \emph{counterexample},
+i.e., the path to the error state in the expanded ARG. One more point to mention is
+the \emph{Cex Monitor}. This is another capability of \toolTheta that checks
+the parameters of the CEGAR algorithm to deduce if it is going to enter an
+\emph{periodic infinite CEGAR loop}.
 
 \input{content/implementation/CEGARAlgo.tex}
-The cegar aglorhtm is an infinit loop that is run until: 
-1. Abstraction after expanded the whole ARG did not found any error state. In other
-words abstracion unrolled (expanded completely) the ARG and it coudl not
-found a abstract path to an error. In this case the program is safe.
-2. The cex monitor deteced that cegar entered an infinit loop. In this case 
-we wont have any definit answer so teh result is Unknown.
-3. The refiner proved that the abstract path to an error is actually a real error prath. 
-In this case we found a path which leads to an error so our program is unsafe so return 
-unsafe.
-4. We run out fo time for the algorithm. In that case we catch the out\_of\_time expception
-and we return Unknown result.
 
-Algorithm \ref{CEGARAlgoWithExtraction} is the\textit{extension} of the cegar
-algorithm to perform
-\textit{partial result extraction}.
+The CEGAR algorithm is an iterative process that runs until one of the following conditions is met:
+\begin{enumerate}
+    \item The abstraction phase does not find any error state after completely
+    expanding the ARG. In other words, the abstraction has been fully unrolled
+    without discovering an abstract path to an error. In this case, the program
+    is considered \emph{safe}. 
+    \item The Cex Monitor detects that the CEGAR algorithm has entered an
+    \emph{infinite loop}. In this scenario, a definitive answer cannot be
+    provided, so the result is \emph{Unknown}.
+    \item The refinement phase proves that the abstract path to an error is a
+    \emph{concrete error path}. In this case, a feasible path leading to an
+    error has been found, so the program is \emph{unsafe}. 
+    \item The algorithm runs out of its allocated time. In that case, an
+    OutOfTime exception is caught, and the result is \emph{Unknown}.
+\end{enumerate}
 
-Every time we return \textit{unknown} we alread explored some of the state
-space why not extract this infomation. All this information is contained in the
-ARG. To get an \textit{overapproximation} of the state at that location, we
-must unroll (find every state \textit{reachable} with the given precision)  
-the whole \textit{ARG} elase the approximation can be an underapproximation 
-of the real invariants. 
+Algorithm \ref{CEGARAlgoWithExtraction} is the \emph{extension} of the CEGAR
+algorithm designed to perform \emph{partial result extraction}.
+Every time the algorithm returns \emph{Unknown}, it has already explored a
+portion of the state space, and it is beneficial to extract this information.
+All of this information is contained within the ARG. To obtain an
+\emph{overapproximation} of the states at each location, we must completely
+unroll the ARG, meaning we must find every state \emph{reachable} with the
+given precision. Otherwise, the result could be an \emph{underapproximation} of
+the actual invariants.
+
 \input{content/implementation/CEGARAlgoWithExtraction.tex}
 
 \section{Implementing Partial Result Injection}
-To understand partial result injection we have to frist udnerstand how \toolTheta 
-performs model checking. In fig \ref{ThetaPipeline} the parsing of the C program 
-to XCFA is shown, and then the applying of the XCFA passes to the XCFA. These passes 
-take the XCFA and change its content and structure. The purpose of the XCFA passes
-is to optimize and to clean up (ex remove empty edges, nodes) the XCFA.
-Passes are applied one after the other in pipeline fasion. 
-We apply our pass called `ApplyLocationInvariantsPass` which injects the
-invarints into the XCFA before the start of the second sequencial algorihtm in
-the protfolio.
+
+To understand \emph{partial result injection}, we must first understand how
+\toolTheta performs model checking. As shown in Figure \ref{ThetaPipeline}, the
+process begins by parsing the C program into an XCFA, after which XCFA passes
+are applied. These passes take the XCFA and modify its content and structure.
+The purpose of the \emph{XCFA passes} is to optimize and clean up the model,
+for example, by removing empty edges and nodes. Passes are applied sequentially
+in a pipeline fashion. We apply our custom pass, named
+\texttt{ApplyLocationInvariantsPass}, which injects the invariants into the XCFA
+before the start of the second sequential algorithm in the portfolio.
 
 \myfig
 {0.54\linewidth}
 {figures/ThetaPipeline.pdf}
-{Schema showing the useage of XCFA passes inside sequencial protfolios}
+{A diagram illustrating the usage of XCFA passes inside \emph{sequential portfolios}.}
 {ThetaPipeline}
 
-
-The algorithm \ref{ApplyLocationInvariantsPass} shows the way injection is performed 
-in the ApplyLocationInvariantsPass. The pass takes the XCFA and the invariatns
-$\mathcal{I}$ and for each location l in the invaritnt map it creates the partianl 
-node and the guard edges. Then makes every incoming edge point to the partial node 
-so the gurad edges havving the invaraints as assumtion is always taken when
-going to location 
-l.
+Algorithm \ref{ApplyLocationInvariantsPass} shows how the \emph{injection} is
+performed in the ApplyLocationInvariantsPass. The pass takes the XCFA and the
+invariants $\mathcal{I}$ as input. For each location $l$ in the invariant map,
+it creates a \emph{partial node} and its associated \emph{guard edges}. Then,
+it redirects all incoming edges of location $l$ to point to this new partial
+node. This ensures that the guard edges, which contain the invariants as
+assumptions, are always traversed when transitioning to location $l$.
 
 \input{content/implementation/ApplyLocationInvariantsPass.tex}
 
 \section{Implementing Iteration Time Heuristic}
-The next feature to implement in CEGAR is the \textit{iteration time
-heuristic}. To implement this algorithm, we must first implement the
-\textit{RLS Predictor}. Using composition, we will then create the
-\textit{Exponential RLS Predictor} from the \textit{RLS Predictor}.
-% \insert{implementation/RLSPredictorUMLDiagram}
+The next feature to implement in CEGAR is the \emph{iteration time heuristic}.
+To do this, we must first implement the \emph{RLS Predictor}. As explained in
+the background section \ref{RLSPredictor}, the one-dimensional RLS predictor,
+RLS($w, P, \lambda$), is composed of:
+\begin{itemize}
+    \item The parameter, which is a single weight $w$.
+    \item The covariance term $P$.
+    \item The forgetting factor $\lambda$.
+\end{itemize}
+Two functions are needed for this prediction model: \textsc{Predict} and \textsc{update}.
+Algorithm \ref{RLSUpRred} shows the implementation of these functions.
 
-This class will be used in the CEGAR algorithm shown above to predict
-the \textit{iteration time heuristic}. The implementation is shown on algorithm 
-\ref{CegarAlgoWithIterationTimeHeuristic}
-% \insert{implementation/cegarAlgoWithIterationTimeHeuristic}
+\begin{algorithm}[H]
+\SetAlgoLined
+\SetKwProg{Fn}{Function}{}{end}
 
-As can be seen above, we \textit{initialize} the \textit{RLS Predictor} with
-the default \textit{parameters}, and in each \textit{iteration}, we
-\textit{update} it with the new data point $(x,y)$, where $x$ is what the
-\textit{RLS Predictor} predicted and $y$ is the actual value we got. At the end
-of each \textit{iteration}, it can be seen that we are checking if the next
-\textit{predicted iteration time} will \textit{actually exceed} the
-\textit{timeout}, in which case we stop the algorithm by giving a
-\textit{timeout prediction}.
+\Fn{$\textsc{Predict}(\text{RLS}(w, P,\lambda), y_t)$}{
+    $x_{t+1} := w_t y_t$\;
+    \KwRet $x_{t+1}$\;
+}
+\;
+\Fn{$\textsc{Update}(\text{RLS}(w, P, \lambda)$, $(x_t, y_t))$}{
+    $e_t := y_t - w_{t-1}x_t$\;
+    $P_t := \frac{P_{t-1}}{\lambda + P_{t-1}x_t^2}$\;    
+    $k_t := P_t x_t^2$\;
+    $w_t := w_{t-1} + k_t e_t$\;
+}
+\caption{RLS Filter Update and Prediction}
+\label{RLSUpRred}
+\end{algorithm}
 
-We also provide a \textit{pseudo} way to predict \textit{state space
-explosion}.
-% \insert{implementation/cegarAlgoWithIterationTimeHeuristicAndStateSpaceExplosion}
+By using composition, wrapping, and applying a linearization of the exponential
+function, we will create the \emph{Exponential RLS Predictor} from the standard
+\emph{RLS Predictor}.
 
-The problem is to decide whether we want to unroll the current \textit{ARG}
-\textit{completely} or \textit{give up} on this \textit{precision} and go back
-to the previous unrolled ARG with \textit{lower precision}. This is especially
-important when you have \textit{state space explosion}. That is because you
-have to decide if you want to unroll the current \textit{ARG}, which might be
-\textit{extremely large} (because of \textit{state space explosion}), or if you
-go back to your previous precision and unroll with a \textit{smaller
-precision}.
+\begin{algorithm}[H]
+\SetAlgoLined
+\SetKwProg{Fn}{Function}{}{end}
 
+\Fn{$\textsc{Predict}(RLS_{exp}(\text{RLS}(w, P,\lambda)), y_t)$}{
+    \KwRet $\text{exp}(\textsc{Predict}(RLS,\text{ln}y_t))$\;
+}
+\;
+\Fn{$\textsc{Update}(RLS_{exp}(\text{RLS}(w, P, \lambda)$), $(x_t, y_t))$}{
+   $\textsc{Update}(RLS,(\text{ln}x_t, \text{ln}y_t)))$\;
+}
+\caption{$RLS_{exp}$ Filter Update and Prediction}
+\end{algorithm}
 
+The one-dimensional Exponential RLS Predictor will be used inside the CEGAR
+algorithm to predict the \emph{iteration time heuristic}. The implementation of
+this heuristic is shown in Algorithm \ref{CegarAlgoWithIterationTimeHeuristic}.
 
-% As can be seen, different \textit{exceptions} are thrown depending on the point
-% of execution where the algorithm is deemed \textit{insufficient} for the
-% \textit{verification} task. Each one of these should be \textit{handled}
-% accordingly. Currently, the two most important \textit{exceptions} occur when
-% the \textit{timeout} happens and when the \textit{Cex Monitor} predicts an
-% \textit{infinite loop}. For each of these \textit{exceptions}, we must decide
-% on the appropriate action. To get an \textit{overapproximation} of the state at
-% that location, we must unroll the whole \textit{ARG} (Abstract Reachability
-% Graph). In other words, we must find every state \textit{reachable} with the
-% given precision. This is what we do for both the \textit{Cex Monitor}
-% \textit{exception} and the \textit{timeout exception}. After we unroll, we
-% \textit{extract} the \textit{partial result} from the \textit{ARG} and return
-% it for the next algorithm.
+\input{content/implementation/CegarAlgoWithIterationTimeHeuristic.tex}
+
+As can be seen, we initialize the RLS Predictor with its default parameters.
+For the \emph{Covariance Term}, a high initial value is needed because, in the
+beginning, we want the model to \emph{converge} faster. For the forgetting
+factor, we set it to a moderate value so the exponential is more
+\emph{flexible}. The initial values for $w$ and $y_0$ were chosen based on
+experience. In each iteration, we update the model with a new data point $(x,y)$, where $x$ is
+the value predicted by the RLS Predictor and $y$ is the actual measured value.
+At the end of each iteration, we update the model and check if the next \emph{predicted iteration
+time} will exceed the timeout. If so, we stop the algorithm and extract the partial results.
+
+We also provide a heuristic method to predict a \emph{state space explosion}.
+This is done by continuously checking, each time the ARG is expanded, if the
+current iteration time is significantly larger than the predicted value. This
+is implemented using a multiplier that defines the maximum allowed ratio
+between the actual iteration time and its predicted value.
+
+One of the problems that becomes evident here is deciding whether to
+\emph{unroll the current ARG completely} or to abandon the current precision
+and revert to the previously unrolled ARG with a \emph{lower precision}. This
+choice is especially important when dealing with a \emph{state space
+explosion}, as the current ARG may become extremely large. The current
+implementation shown does not revert to a smaller precision.

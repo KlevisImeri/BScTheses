@@ -10,25 +10,47 @@ this technique did not yield a broad performance increase across all
 benchmarks, it was capable of solving a number of challenging verification
 tasks that were unsolvable by the standalone algorithms.
 
-Second, we introduced a novel online heuristic, based on a one dimensional
-Recursive Least Squares predictor, to forecast timeouts in CEGAR. The heuristic
-achieved high precision and specificity, proving reliable in its predictions.
-However, its recall indicated room for improvement. This was primarily due to
-the heuristic being updated only at the end of each CEGAR iteration. Overall,
-our proposed heuristic and model reached an F1 score of approximately 77\%.
+Secondly, we introduced a novel \emph{online heuristic}, based on a
+one dimensional Recursive Least Squares predictor, to forecast timeouts in
+CEGAR. The heuristic achieved high \emph{precision} and \emph{specificity},
+proving reliable in its predictions. However, its \emph{recall} indicated room
+for improvement, which was addressed by introducing \emph{continuous SSE checks}. This
+limitation was primarily because the heuristic was updated only at the end of
+each CEGAR iteration. Overall, our proposed heuristic with SSE checks reached an F1
+score of approximately 84\%.
 
 \subsection{Future Work}
 Building on the foundation of this research, several promising directions for future work have been identified:
 \begin{itemize}
-    \item \textbf{Rollback?}
+    \item \textbf{Rollback} As mentioned at the end of Chapter
+      \ref{Implementation Details}, one of the options after predicting a
+      timeout is to either unroll the current ARG with the current precision or
+      to \emph{rollback (i.e revert)} to the previous ARG and continue to unroll with the
+      previous precision. This can be particularly beneficial in cases of
+      state space explosions.
 
-    \item \textbf{Extensive Evaluation:} A more comprehensive evaluation on a wider range of benchmarks is necessary to better assess the generalizability of our findings and the robustness of the proposed techniques.
+    \item \textbf{Extensive Evaluation:} A more comprehensive evaluation on a
+      wider range of benchmarks is necessary to better assess the
+      generalizability of our findings and the robustness of the proposed
+      techniques.
 
-    \item \textbf{Enhanced Heuristics:} The timeout prediction heuristic could be significantly improved. This includes extending the one dimensional RLS predictor to a multidimensional model that incorporates more features, such as the complexity of the invariants being generated, to make more informed predictions.
+    \item \textbf{Enhanced Heuristics:} The timeout prediction heuristic could
+      be significantly improved. This includes extending the one dimensional
+      RLS predictor to a multidimensional model that incorporates more
+      features, such as the complexity of the invariants being generated, to
+      make more informed predictions.
 
-    \item \textbf{Invariant Filtering:} Currently, all derived invariants are transferred. A crucial area for future research is the development of filtering mechanisms to select only the most beneficial invariants, such as loop invariants, to pass to the subsequent algorithm. This would reduce noise and focus the next stage's analysis.
+    \item \textbf{Invariant Filtering:} Currently, all derived invariants are
+      transferred. A crucial area for future research is the development of
+      filtering mechanisms to select only the most beneficial invariants, such
+      as loop invariants, to pass to the subsequent algorithm. This would
+      reduce noise and focus the next stage's analysis.
 
-    \item \textbf{Targeted Cooperation:} Instead of a global extraction, a more targeted approach could be developed. This would involve identifying regions of the code where the first algorithm excels, extracting invariants specifically from those regions, and passing them to a second algorithm known to struggle with those particular code structures.
+    \item \textbf{Targeted Cooperation:} Instead of a global extraction, a more
+      targeted approach could be developed. This would involve identifying
+      regions of the code where the first algorithm excels, extracting
+      invariants specifically from those regions, and passing them to a second
+      algorithm known to struggle with those particular code structures.
 
     \item \textbf{Deeper Algorithm Integration:} Our current method injects
     invariants at the XCFA level. A more powerful technique would be to inject

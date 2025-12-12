@@ -29,12 +29,6 @@ predict a timeout that actually happens.
 
 Using these definitions, we will compute the following standard metrics:
 
-asdf
-
-asdf
-
-aa
-
 $$ \text{Accuracy} = \frac{TP + TN}{TP + TN + FN + FP} $$
 $$ \text{Precision} = \frac{TP}{TP + FP} $$
 $$ \text{Recall} = \frac{TP}{TP + FN} $$
@@ -150,54 +144,100 @@ its performance metrics. We compare the actual timeouts observed in
 $\mathrm{PredCart}(900)$ with the predicted timeouts from the portfolio
 $\mathrm{PredCart}(900, \text{pRes}, \text{Heu}) \xrightarrow{\text{any}} \mathrm{KInd}()$.
 This heuristic requires setting several initialization parameters, for which we
-used the following values: $w = 1.7$, $P(0) = 1000$, and $\lambda = 0.96$. The
+used the following values: $w = 1.7$, $P_0 = 1000$, and $\lambda = 0.96$. The
 value $w = 1.7$ was chosen based on the intuition of how much the number of
 traversable states would increase, although in reality, we observed this factor
 to be closer to the 1.0 to 1.1 range. For the forgetting factor, $\lambda$, we
 chose a middle ground value to allow the algorithm to be more flexible when the
 behavior of the CEGAR loop changes abruptly. We set a high initial covariance
-of $P(0) = 1000$ because we have no prior information about the algorithm's
-behavior at the beginning and we want the algorithm to learn fast.
+of $P_0 = 1000$ because we have no prior information about the algorithm's
+behavior at the beginning and we want the algorithm to learn fast. 
+
+We also run the sequence $\mathrm{PredCart}(900, \text{text{pRes}},
+\text{text{Heu}}) \xrightarrow{\text{any}} \mathrm{KInd}()$ with the
+\emph{state space explosion} (SSE) check enabled and a multiplier of 3.
+.
 After extracting the results, we found that 1737
 cases failed for reasons other than a timeout. We, therefore, computed the
 metrics based on the remaining 1037 relevant cases.
 
-\begin{table}[h!]
-\centering
-\caption{\text{Heu}ristic Performance Metrics}
-\begin{tabular}{|l|c|}
-\hline
-\textbf{Metric} & \textbf{Value} \\
-\hline
-True Positives (TP) & 290 \\
-True Negatives (TN) & 575 \\
-False Positives (FP) & 26 \\
-False Negatives (FN) & 146 \\
-\hline
-Accuracy & 0.8341 \\
-Precision & 0.9177 \\
-Recall & 0.6651 \\
-Specificity & 0.9567 \\
-F1 Score & 0.7713 \\
-\hline
-\end{tabular}
-\label{tab:heuristic_metrics}
+\begin{table}[H]
+    \centering
+    % Left Table: Without SSE Checking
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \caption{Without SSE Checking}
+        \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Metric} & \textbf{Value} \\
+        \hline
+        TP & 290 \\
+        TN & 575 \\
+        FP & 26 \\
+        FN & 146 \\
+        \hline
+        Accuracy & 0.8341 \\
+        Precision & 0.9177 \\
+        Recall & 0.6651 \\
+        Specificity & 0.9567 \\
+        F1 Score & 0.7713 \\
+        \hline
+        \end{tabular}
+    \end{minipage}
+    \hfill % Adds space between tables
+    % Right Table: With SSE / Mult 3
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \caption{With SSE Check \& Mult 3}
+        \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Metric} & \textbf{Value} \\
+        \hline
+        TP & 374 \\
+        TN & 515 \\
+        FP & 87 \\
+        FN & 60 \\
+        \hline
+        Accuracy & 0.8581 \\
+        Precision & 0.8113 \\
+        Recall & 0.8618 \\
+        Specificity & 0.8555 \\
+        F1 Score & 0.8358 \\
+        \hline
+        \end{tabular}
+    \end{minipage}
+    \label{MetricTable}
 \end{table}
 
-From these results, we observe that our algorithm achieves very high precision
-and specificity. This indicates that when the heuristic predicts a timeout, it
+From results shown on the tables, we observe that our plain algorithm without SSS checks 
+achieves very high precision and specificity. This indicates that when the heuristic predicts a timeout, it
 is correct in most cases, and it is also very effective at identifying runs
 that will not time out.
 
 On the other hand, the recall is somewhat lower. As mentioned in Subsection
-\ref{StateSpaceExplosion}, this is mainly because we do not implement a
-continuous update of the heuristic, instead, it is only updated at the end of
-each iteration. Therefore, when a sudden state space explosion occurs, our
+\ref{StateSpaceExplosion}, this is mainly because we do not implement
+\emph{continuous} SSE checks, instead, updates occur only at the end of each
+iteration. Consequently, when a sudden state space explosion occurs, our
 heuristic can only predict a timeout after the costly iteration has already
-finished.
+completed.
 
-Even though there is significant room for improvement, our prediction algorithm
-performs quite well, achieving an F1 score of 0.7713.
+With SSE checks turned on, we observe a much higher recall of 0.8618 compared
+to 0.6651. It is evident that we lose some precision by
+aborting early due to a small multiplier, as shown in
+\ref{SmallMultiplierIssue}. However, the gain in \emph{recall} significantly
+outweighs this loss in \emph{precision}, resulting in a higher F1 score of
+0.8358 compared to 0.7713.
+
+It is worth noting that running the iteration time algorithm without SSE checks
+is equivalent to running it with an \emph{impractically large multiplier},
+which ensures that the explosion threshold is always above the timeout limit.
+Therefore, by considering the first measurement (without SSE checks) as
+equivalent to using SSE checks with a very high multiplier, we can observe the
+trade-off:
+
+\begin{center}
+    \fbox{A smaller multiplier leads to lower \emph{precision} but higher \emph{recall}}
+\end{center}
 
 \section{Discussion of results}  
 As seen from the evaluation, the algorithms we proposed show positive results.
@@ -207,10 +247,10 @@ important to mention that implementation complexities can accumulate when
 algorithms are combined, making even a small number of newly solved cases a
 significant result.
 
-On the other hand, the timeout prediction algorithm performs flawlessly, with
-very high precision and specificity. Although the recall is somewhat lower,
-this could potentially be improved with a more finegrained update of the
-heuristic during execution.
+On the other hand, the timeout prediction algorithm performs flawlessly,
+achieving very high precision and specificity. Although the
+recall is somewhat lower, this is improved by the continuous checks for
+state space explosions.
 
 One hurdle in obtaining these results is the necessity of running many types of
 portfolios, which becomes computationally expensive, especially if mistakes are

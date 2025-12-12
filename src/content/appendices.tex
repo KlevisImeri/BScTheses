@@ -1,8 +1,18 @@
+%----------------------------------------------------------------------------
 \appendix
+%----------------------------------------------------------------------------
 
-\chapter{Derivation of the RLS Covariance Update}
+\chapter*{\fuggelek}
+\addcontentsline{toc}{chapter}{\fuggelek}
+\setcounter{chapter}{\appendixnumber}
 
-\section{Using the Sherman Morrison Formula to Calculate P(t)}
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+\numberwithin{lstlisting}{section}
+
+% ---------------------- appendix content ----------------------
+
+\section{Using the Sherman Morrison Formula to Calculate $P(t)$}
 To derive the recursive update rule for the covariance $P(t)$, we start from its definition in relation to $P(t-1)$:
 $$ P(t) = \left(\lambda R(t-1) + x_t^2\right)^{-1} = \left(\lambda P(t-1)^{-1} + x_t^2\right)^{-1} $$
 This expression has the form $(A + uv^T)^{-1}$, which allows us to apply the Sherman Morrison formula.
@@ -33,12 +43,30 @@ Now, we substitute these components into the Sherman Morrison formula to derive 
     P(t) &= \frac{P(t-1)}{\lambda + P(t-1)x_t^2}
 \end{align*}
 
-
-\chapter{Supplementary Examples} \label{examples}
-
 \section{Example Where Predicate Abstraction Verifies the Program and K-Induction Does Not}\label{ex1}
 \input{content/examples/YesPredNoKInd}
 
 \section{Example Where K-Induction Verifies the Program and Predicate Abstraction Does Not}\label{ex2}
 \input{content/examples/YesKIndNoPred}
+
+\input{include/\AIdeclaration}
+
+% \appendix
+%
+% \input{include/\AIdeclaration}
+%
+% \chapter{Derivation of the RLS Covariance Update}
+%
+% \section{}
+%
+% \chapter{Supplementary Examples} 
+%
+% \section{Example Where Predicate Abstraction Verifies the Program and K-Induction Does Not}\label{ex1}
+% \input{content/examples/YesPredNoKInd}
+%
+% \section{Example Where K-Induction Verifies the Program and Predicate Abstraction Does Not}\label{ex2}
+% \input{content/examples/YesKIndNoPred}
+%
+% % \clearpage
+% % \addcontentsline{toc}{section}{Generative AI Declaration}
 

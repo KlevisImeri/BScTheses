@@ -9,7 +9,7 @@ property, systematically traverses the entire state space to determine whether
 the property holds.
 
 The primary challenge in model checking is the state space explosion, where the
-number of states can grow exponentially even in simple programs. To tackle the
+number of states can grow exponentially large, even in simple programs. To tackle the
 problem, a diverse range of algorithms are utilized, such as CEGAR
 (Counterexample Guided Abstraction Refinement), BMC (Bounded Model Checking),
 and k-Induction. Each technique possesses distinct strengths and weaknesses,
@@ -46,3 +46,54 @@ solve previously intractable problems. Furthermore, the lightweight online
 heuristic predicts algorithm timeouts with high accuracy, proving to be a
 viable alternative to resource intensive offline models.
 
+
+
+% A szoftverek a modern élet elengedhetetlen részei, az okostelefonoktól a
+% műholdakig, azonban az ilyen kódok elkerülhetetlenül tartalmaznak javítást
+% igénylő hibákat. A szoftververifikáció a számítógépes programokban lévő hibák
+% azonosításának, vagy azok hiányának formális igazolásának folyamata. Egy
+% hatékony verifikációs technika a modellellenőrzés, amely a program formális
+% modellje és egy kívánt tulajdonság ismeretében szisztematikusan bejárja a
+% teljes állapotteret, hogy eldöntse, teljesül-e az adott tulajdonság.
+%
+% A modellellenőrzés elsődleges kihívása az állapottér-robbanás, ahol az
+% állapotok száma exponenciálisan megnőhet, még egyszerű programok esetében is. A
+% probléma kezelésére számos algoritmust alkalmaznak, mint például a CEGAR-t
+% (Ellenpélda-vezérelt Absztrakció-finomítás), a BMC-t (Korlátos
+% Modellellenőrzés) és a k-indukciót. Minden technika eltérő erősségekkel és
+% gyengeségekkel rendelkezik, és különböző típusú program-komplexitások (pl.
+% ciklusok, nagy adattartományok) esetén teljesít jól. Következésképpen egyetlen
+% modellellenőrző algoritmus sem optimális minden helyzetre.
+%
+% A probléma megoldására olyan stratégiákat javasoltak, mint például az
+% algoritmus-portfóliók. Az algoritmus-portfóliók javításának egyik általános
+% megközelítése az együttműködés, amely magában foglalja az információk
+% megosztását a különböző algoritmusok között. Egy gyakori együttműködési
+% stratégia a szekvenciális portfóliók használata. Amikor egy algoritmus
+% elégtelennek bizonyul egy adott problémára, leállítják, részeredményeit pedig
+% kinyerik és megosztják a sorban következő algoritmussal. Azonban a
+% részeredmények átadására jelenleg használt módszerek gyakran bonyolultak, és
+% jelentős implementációs akadályt jelentenek. Ennek eredményeként egy egyszerű
+% módszer került javaslatra invariánsok kinyerésére CEGAR algoritmusokból, és
+% azok átadására más algoritmusoknak a Vezérlésfolyam-automata (CFA)
+% segítségével.
+%
+% Továbbá, bár sok munka összpontosított az együttműködésre, az algoritmus
+% leállításának kritériumai gyakran csupán egyszerű, statikus idő- vagy
+% memóriakorlátok. Bár kimutatták, hogy a kifinomult offline MI modellek jól
+% teljesítenek, ezek magas inferencia-költségekkel és memóriafogyasztással
+% járnak. E hátrányok kiküszöbölésére egy könnyűsúlyú online algoritmus került
+% javaslatra, amely nagy pontossággal jelzi előre az időtúllépéseket, a súlyos
+% többletterhelés nélkül.
+%
+% A javasolt heurisztika a Theta modellellenőrző keretrendszerben került
+% implementálásra, kibővítve annak meglévő portfólió-képességeit, lehetővé téve
+% egy algoritmus leállítását az előrejelző heurisztika alapján, valamint a
+% részeredmények megosztását az algoritmusok között. A megközelítés értékelésére
+% kísérletet terveztek és hajtottak végre a Nemzetközi Szoftververifikációs
+% Verseny (SV-COMP) benchmark készletén, elemezve a javasolt heurisztika
+% gyakorlati hatékonyságát. Az értékelés igazolja, hogy az egyszerű
+% részeredmény-átadási módszer képes megoldani korábban kezelhetetlen
+% problémákat. Továbbá a könnyűsúlyú online heurisztika nagy pontossággal jelzi
+% előre az algoritmusok időtúllépését, bizonyítva, hogy életképes alternatívája
+% az erőforrás-igényes offline modelleknek.

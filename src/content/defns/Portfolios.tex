@@ -18,13 +18,16 @@ In the literature, it is common to run several algorithms in parallel batches,
 and then execute these batches sequentially. Figure \ref{GenericPortfolio}
 shows a generic portfolio structure.
 
-\input{figures/GenericPortfolio.tex}
-
 In this report, we will focus exclusively on sequential portfolios. Figure
 \ref{ConcretePortfolios} illustrates a concrete, purely sequential portfolio
 where the next algorithm is chosen if any error occurs in the current one. In
 other words, if an exception is thrown, the portfolio proceeds to the next
 configured algorithm.
+
+A portfolio terminates as soon as any of its algorithms successfully verifies
+the program. It fails only if all configured algorithms fail to do so.
+
+\input{figures/GenericPortfolio.tex}
 
 \myfig[H]
 {0.8\linewidth}
@@ -32,6 +35,5 @@ configured algorithm.
 {Examples of concrete sequential portfolios. One portfolio switches from Predicate Abstraction to K-Induction, while another switches from Explicit Value Abstraction to K-Induction upon failure.}
 {ConcretePortfolios}
 
-A portfolio terminates as soon as any of its algorithms successfully verifies
-the program. It fails only if all configured algorithms fail to do so.
+
 

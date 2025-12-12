@@ -132,7 +132,6 @@ The one-dimensional Exponential RLS Predictor will be used inside the CEGAR
 algorithm to predict the \emph{iteration time heuristic}. The implementation of
 this heuristic is shown in Algorithm \ref{CegarAlgoWithIterationTimeHeuristic}.
 
-\input{content/implementation/CegarAlgoWithIterationTimeHeuristic.tex}
 
 As can be seen, we initialize the RLS Predictor with its default parameters.
 For the \emph{Covariance Term}, a high initial value is needed because, in the
@@ -156,3 +155,5 @@ and revert to the previously unrolled ARG with a \emph{lower precision}. This
 choice is especially important when dealing with a \emph{state space
 explosion}, as the current ARG may become extremely large. The current
 implementation shown does not revert to a smaller precision.
+
+\input{content/implementation/CegarAlgoWithIterationTimeHeuristic.tex}

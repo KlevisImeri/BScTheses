@@ -65,8 +65,7 @@ Our evaluation aims to answer the following questions:
 \end{itemize}
 
 \subsubsection*{Benchmark Set}
-For our benchmark set, we utilize SV-Benchmarks, which contains a large number
-of C programs, in the version used by SV-COMP'25. From the reachability safety
+For our benchmark set, we utilize SV-Benchmarks\footnote{\url{hhttps://gitlab.com/sosy-lab/benchmarking/sv-benchmarks}}, which contains a large number of C programs, in the version used by SV-COMP'25. From the reachability safety
 category, we selected the \texttt{ControlFlow}, \texttt{ECA}, and
 \texttt{Loops} subcategories, resulting in a total of 2774 test cases.
 
@@ -153,14 +152,6 @@ behavior of the CEGAR loop changes abruptly. We set a high initial covariance
 of $P_0 = 1000$ because we have no prior information about the algorithm's
 behavior at the beginning and we want the algorithm to learn fast. 
 
-We also run the sequence $\mathrm{PredCart}(900, \text{text{pRes}},
-\text{text{Heu}}) \xrightarrow{\text{any}} \mathrm{KInd}()$ with the
-\emph{state space explosion} (SSE) check enabled and a multiplier of 3.
-.
-After extracting the results, we found that 1737
-cases failed for reasons other than a timeout. We, therefore, computed the
-metrics based on the remaining 1037 relevant cases.
-
 \begin{table}[H]
     \centering
     % Left Table: Without SSE Checking
@@ -209,7 +200,14 @@ metrics based on the remaining 1037 relevant cases.
     \label{MetricTable}
 \end{table}
 
-From results shown on the tables, we observe that our plain algorithm without SSS checks 
+We also run the sequence $\mathrm{PredCart}(900, \text{pRes},
+\text{text{Heu}}) \xrightarrow{\text{any}} \mathrm{KInd}()$ with the
+\emph{state space explosion} (SSE) check enabled and a multiplier of 3.
+After extracting the results, we found that 1737
+cases failed for reasons other than a timeout. We, therefore, computed the
+metrics based on the remaining 1037 relevant cases.
+
+From results shown on the tables, we observe that our plain algorithm without SSE checks 
 achieves very high precision and specificity. This indicates that when the heuristic predicts a timeout, it
 is correct in most cases, and it is also very effective at identifying runs
 that will not time out.
@@ -221,7 +219,7 @@ iteration. Consequently, when a sudden state space explosion occurs, our
 heuristic can only predict a timeout after the costly iteration has already
 completed.
 
-With SSE checks turned on, we observe a much higher recall of 0.8618 compared
+With continuous SSE checks turned on, we observe a much higher recall of 0.8618 compared
 to 0.6651. It is evident that we lose some precision by
 aborting early due to a small multiplier, as shown in
 \ref{SmallMultiplierIssue}. However, the gain in \emph{recall} significantly
@@ -236,7 +234,7 @@ equivalent to using SSE checks with a very high multiplier, we can observe the
 trade-off:
 
 \begin{center}
-    \fbox{A smaller multiplier leads to lower \emph{precision} but higher \emph{recall}}
+    \fbox{A smaller multiplier leads to lower \emph{precision} but higher \emph{recall}.}
 \end{center}
 
 \section{Discussion of results}  
@@ -262,6 +260,11 @@ itself is flawed, but rather that there are no instances in our benchmark set
 where PredCart times out on a program that K-Induction can subsequently solve.
 This implies there was no opportunity for our heuristic to create a positive
 impact on the overall portfolio performance in these specific tests.
+
+Overall, while considerable improvements have been made, there is still
+significant room for improvement, particularly concerning the methods for
+passing partial results between algorithms, the usage of different
+algorithms, and the exploration of different kinds of partial results.
 
 \subsection{Threats to Validity}
 

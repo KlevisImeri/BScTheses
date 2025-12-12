@@ -31,7 +31,7 @@ $\Pi := \Pi_0$\;
     \;
     $\text{RES}_{\text{CexMon}}$ := \textsc{CexMonitor}($\text{ARG}_{\text{expanded}}$)\;
     \If{$\text{RES}_{\text{CexMon}} = \text{InfinitLoop}$} {
-      \Ret (Unknow, \_)
+      \Ret (Unknown, \_)
     }
     \;
     ($\text{RES}_{\text{ref}}$, $\text{ARG}_{\text{pruned}}$, $\Pi_{\text{new}}$) 
@@ -44,7 +44,7 @@ $\Pi := \Pi_0$\;
   }
 }
 \Catch{OutOfTime}{
-  \KwRet (Unknow, \_)
+  \KwRet (Unknown, \_)
 }
 
 \end{algorithm}

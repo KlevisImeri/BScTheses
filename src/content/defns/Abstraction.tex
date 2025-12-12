@@ -54,7 +54,7 @@ $$T(s, op, \pi) = \bigvee \left\{ \bigwedge_{p_i \in \pi,
 \wedge \bigwedge_{p_k \in \pi} (v_k \Leftrightarrow p'_k)) ,\ p_k
 \xrightarrow{op} p'_k \right\}$$
 % $$T(s, op, \Pi) = \bigvee \{ \bigwedge_{i=1}^{n} l_i \mid l_i \in \{\pi_i, \neg \pi_i\} \} \\ \text{s.t. } \text{IsSatisfiable}(s \wedge op \wedge sp(C, op))}$$
-You can also give the transition fucntion like this:
+You can also give the transition function like this:
 $$T(s, op, \pi) = \bigvee \Big\{ c \;\Big|\; c \in C,\ C = \Big\{ \bigwedge_{i=1}^{|\pi|} l_i \;\Big|\; l_i \in \{\pi_i, \neg \pi_i\},\ \forall \pi_i \in \pi \Big\},\ \exists \alpha: \alpha \models s \wedge op \wedge c',\ c \xrightarrow{op} c' \Big\}$$
 
 The intuition behind \textit{Boolean Predicate Abstraction}~\cite{ARG, HajduCegar} is its high
@@ -111,14 +111,18 @@ $$
 assigning concrete values to variables and keeping track of these assignments
 in the program.
 
-As it can be seen Expli Value Abstaction only uses the equal operation to represent the states while Carteion Predicate 
-negatoin and the and operta (which usin this you can make the equal x>0 and not x>2), while the boolean predicate also 
-has the power of or. The expresoin power goes up but the computatoin cost for the transition function also goes up.
+As it can be observed, Explicit Value Abstraction relies solely on the equality
+operation to represent states, whereas Cartesian Predicate Abstraction
+incorporates negation and the \emph{and} operator (allowing for expressions
+such as $x > 0 \land \lnot (x > 2)$). Furthermore, Boolean Predicate
+Abstraction adds the capability of the \emph{or} operator. Consequently, while
+\emph{expressive power} increases, the \emph{computational cost} for the
+transition function rises accordingly.
 
 \subsection{Abstraction with Locations}
 
 In the context of the XCFA, it is essential to track not only the abstract
-state ($s$) but also the program locations ($l$). This is necessary because the
+state $s$ but also the program locations $l$. This is necessary because the
 primary objective is to determine whether an error at a specific location is
 ever reachable. The fundamental approach involves traversing the XCFA to find
 an error location sequence, such as $l_0, l_1, \dots, l_{\text{error}}$, if the
@@ -138,14 +142,14 @@ $$P = (l_0, s_0) \xrightarrow{\text{op}_0} (l_1, s_1) \xrightarrow{\text{op}_1} 
 
 This path relies on two combined concepts:
 \begin{enumerate}
-    \item The operations ($\text{op}_i$) located on the XCFA edges, which are applied to the abstract states.
+    \item The operations $\text{op}_i$ located on the XCFA edges, which are applied to the abstract states.
     \item The edges themselves, which define the transition to the next location.
 \end{enumerate}
 Putting these two concepts together yields an extended transfer function $T_{\mathcal{L}}$. 
 A pair $s_{\mathcal{L}} = (l, s)$ represents a state in this extended abstract domain, $D_{\mathcal{L}}$.
 
 
-Now lests precicely define $D_l$ and $T_l$.
+Now let's precisely define $D_l$ and $T_l$.
 
 \begin{definition}[Abstract Domain with Locations~\cite{HajduCegar}]
 Let $\mathcal{L}$ be the set of locations from a Formal Model, and let $S$ be the set of abstract states from the base abstract domain $D$. The abstract domain $D$ extended with locations is a tuple $D_{\mathcal{L}} = (S_{\mathcal{L}}, \top_{\mathcal{L}}, \perp_{\mathcal{L}}, \sqsubseteq_{\mathcal{L}}, \text{expr}_{\mathcal{L}})$ where:
@@ -172,11 +176,11 @@ It follows that the global precision strategy is merely a special case of the
 more general local precision approach.
 
 \begin{definition}[Transfer Function with Locations~\cite{HajduCegar}]
-Let $\mathcal{L}$ be the set of locations from an Formal Model, S be a set ob Abstract States, $\Pi_{\mathcal{L}}$ be a
-  precision dependin in location and $\mathrm{Ops}$ a set of operations, then the transfer function with Locations is
+Let $\mathcal{L}$ be the set of locations from an Formal Model, S be a set of Abstract States, $\Pi_{\mathcal{L}}$ be a
+  precision depending on location and $\mathrm{Ops}$ a set of operations, then the transfer function with Locations is
   $T_{\mathcal{L}}: S_{\mathcal{L}} \times \mathrm{Ops} \times \Pi_{\mathcal{L}} \to 2^{S_{\mathcal{L}}}$.
 \end{definition}
 
 \emph{An Abstraction with Locations is an Abstraction in itself which can be
-conbined with other abstractions}. For expmaple you can keep track of locations
-and also have Explicit Value abstractoin or Cartesian Predicatge Abstraction.
+combined with other abstractions}. For example you can keep track of locations
+and also have Explicit Value abstractoin or Cartesian Predicate Abstraction.

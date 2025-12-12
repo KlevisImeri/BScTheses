@@ -2,7 +2,7 @@
 \textit{Bounded Model Checking (BMC)}~\cite{BMCBDD} is a widely implemented algorithm in
 today's verification landscape. It translates the verification problem into a
 formula that can be solved by various methods, including Binary Decision
-Diagrams (BDDs) or \textit{SAT/SMT}~\cite{BMCBDD} solvers. For the purposes of this report,
+Diagrams (BDDs) or SAT/SMT~\cite{BMCBDD} solvers. For the purposes of this report,
 we are interested in BMC and \textit{K-Induction}~\cite{KINDfirst,KINDFormula}, specifically when using
 SAT/SMT solvers.
 
@@ -114,7 +114,6 @@ If the Base Step formula is unsatisfiable up to bound $k$ and the Inductive
   $\mathbf{P}$ is proven to be an invariant of the system.
 \end{definition}
 
-
 To better explain the Inductive Step, the formula can be rearranged as follows:
 $$
 \mathbf{\Psi}_k = \underbrace{\mathbf{P}(s_1) \land \dots \land \mathbf{P}(s_k) \land \bigwedge_{i=1}^{k-1} \mathbf{T}(s_i, s_i+1)}_{\text{Part 1: The Hypothesis}} \land \underbrace{\mathbf{T}(s_k, s_{k+1})}_{\text{Part 2: The Next Step}} \land \underbrace{\overline{\mathbf{P}(s_{k+1})}}_{\text{Part 3: The Contradiction}}
@@ -124,7 +123,6 @@ The intuition behind K-Induction is that a larger bound $k$ provides more
 \textit{context}. This results in a stronger set of \textit{assumptions} for
 the hypothesis, which can make it easier to prove the inductive step.
 
-\input{content/defns/KIndFig.tex}
 
 For the example in Figure \ref{CFAUnroll}, the Inductive Step query would be as
 follows:
@@ -167,6 +165,7 @@ transition that contains this logical contradiction, the entire formula is
 unsatisfiable. Assuming the base case also holds, we can therefore conclude
 that the program is safe.
 
+\input{content/defns/KIndFig.tex}
 
 
 

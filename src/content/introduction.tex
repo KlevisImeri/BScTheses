@@ -50,7 +50,7 @@ timeouts, these models can be slow at runtime and consume a lot of memory.
 
 To address this, the second part of my contribution is a lightweight, online
 algorithm that predicts timeouts as the checker runs. I use a one dimensional
-Recursive Least Squares (RLS)~\cite{RLS} model to do this. The model observes the time
+Recursive Least Squares predictor(RLS)~\cite{RLS} model to do this. The model observes the time
 taken for each iteration of the CEGAR algorithm and learns the performance
 pattern. Since the runtime often grows exponentially, my RLS model can
 accurately predict if the next iteration will take too long and exceed the time

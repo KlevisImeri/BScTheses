@@ -1,9 +1,9 @@
 flowchart TD
  subgraph Passes["XCFA Passes"]
     direction LR
-        Pas1("Pas 1")
+        Pas1("Pass 1")
         Pas2["..."]
-        PasN("Pas n")
+        PasN("Pass n")
   end
  subgraph Algo1["Algo1"]
         Passes
@@ -17,7 +17,7 @@ flowchart TD
         G("Algorithm2")
   end
 
-  subgraph SP["SequentialProtfolio"]
+  subgraph SP["SequentialPortfolio"]
     Algo1
     Algo2
     Algo3
@@ -26,9 +26,9 @@ flowchart TD
     Pas1 --> Pas2
     Pas2 --> PasN
     B -- XCFA --> Pas1
-    PasN -- XCPA optimized --> D & F
+    PasN -- XCFA optimized --> D & F
     D -- Invariants --> F
     F -- XCFA Injected --> G & Algo3["..."]
-    G -- Invariatns --> Algo3
+    G -- Invariants --> Algo3
 
     Algo3 --> Result

@@ -23,8 +23,8 @@ abstractor can only use the most general abstract states, $\top$ (true) and
 $\perp$ (false). After searching the graph, the abstractor finds a possible
 counterexample, highlighted in red in Figure \ref{arg0}. The refiner determines
 that this counterexample is \textit{spurious} because between node 0 and 1, the
-program executes `a:=0`, and then from node 1, the spurious path takes the
-branch conditioned on $a \ge 6$. The refiner encounters this first infeasible
+program executes $a:=0$, and then from node 1, the spurious path takes the
+branch conditioned on $a \ge 2$. The refiner encounters this first infeasible
 step and therefore updates the precision, for instance, with the predicate $a
 \ge 2$.
 
@@ -48,17 +48,17 @@ step and therefore updates the precision, for instance, with the predicate $a
 Next, the ARG is searched with the precision $\Pi=\{(a \ge 2)\}$. From this,
 the abstractor finds another counterexample, as shown in Figure \ref{arg1}. The
 problem in this trace is between nodes 1, 3, and 5. When transitioning from
-node 1 to 3, the program sets `b:=0`, but the next step from 3 to 5 assumes $b
+node 1 to 3, the program sets $b:=0$, but the next step from 3 to 5 assumes $b
 \ge 2$, which is incorrect. Therefore, the refiner updates the precision to
 $\Pi=\{(a \ge 2), (b \ge 2)\}$. After unrolling with this new precision, we get
 the ARG shown in Figure \ref{arg2}.
 
 The refiner now identifies a new spurious path. It realizes that between nodes
 5 and 6, the path is infeasible because it assumes $b \ge 2$, which is not
-true. From node 1 to 2, `b` is set to 0, and then from node 2 to 5, `b` is
-incremented to 1. Therefore, the refiner decides to track the value of `b` more
+true. From node 1 to 2, $b$ is set to 0, and then from node 2 to 5, $b$ is
+incremented to 1. Therefore, the refiner decides to track the value of $b$ more
 closely by adding $(b \le 0)$ to the precision. For the next iteration, it will
-need to add $(b \le 1)$, and then repeat the same process for `a` by adding $(a
+need to add $(b \le 1)$, and then repeat the same process for $a$ by adding $(a
 \le 0)$ and then $(a \le 1)$. The precision eventually becomes:
 $$ \Pi=\{(a \ge 2), (b \ge 2), (b \le 0), (b \le 1), (a \le 0), (a \le 1)\} $$
 The problem here is clear: PredCart is forced to keep track of the \textit{exact values} of the variables because it cannot generalize. This makes the precision set very large and the solver queries slow. The size of the required precision is proportional to the number of variables and the loop bounds:

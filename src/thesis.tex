@@ -1,6 +1,6 @@
-\documentclass[11pt,a4paper,oneside]{report}             % Single-side
+\documentclass[11pt,a4paper,twoside]{report}             % Single-side
 %\documentclass[11pt,a4paper,twoside,openright]{report}  % Duplex
-
+\raggedbottom
 \input{include/packages}
 
 %TODO Set the main variables
@@ -60,17 +60,33 @@
 
 \selectthesislanguage
 
+
+\includepdf{figures/topic_description.pdf}
+
+\newpage
+\null
+\thispagestyle{empty}
+\newpage
 %TODO Titlepage -- choose one from below
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 \include{include/titlepage}		   % Szakdolgozat/Diplomaterv címlap
 % \include{include/titlepage-tdk}	% TDK címlap
 %\include{include/titlepage-otdk}   % OTDK címlap
 
+\newpage
+\null
+\thispagestyle{empty}
+\newpage
+
 % Declaration and Abstract
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 \include{include/declaration_en.tex} %TODO Hallgatói nyilatkozat -- TDK és OTDK esetén törlendő!
 % \include{content/abstract}    %TODO Összefoglaló -- TDK és OTDK esetén nem kötelező
 
+\newpage
+\null
+\thispagestyle{empty}
+\newpage
 
 % Table of Contents
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -86,13 +102,31 @@
 
 %TODO import your own content
 \include{content/abstract}
+
+\newpage
+\null
+\thispagestyle{empty}
+\newpage
+
 \include{content/introduction}
 \include{content/background}
 \include{content/transferOfPartialResults}
 % \include{content/stopingHeuristics}
+\newpage
+\null
+\thispagestyle{empty}
+\newpage
 \include{content/implementation}
 \include{content/evaluation}
+\newpage
+\null
+\thispagestyle{empty}
+\newpage
 \include{content/RelatedWork}
+\newpage
+\null
+\thispagestyle{empty}
+\newpage
 \include{content/Conclusion}
 
 % \include{content/conclusion}
@@ -116,6 +150,10 @@
 
 % Appendix
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+\newpage
+\null
+\thispagestyle{empty}
+\newpage
 \include{content/appendices}
 
 %\label{page:last}

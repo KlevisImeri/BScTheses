@@ -1,17 +1,17 @@
-// digraph arg {
-//   label="";
-//   node_1 [label="0: (start, true)\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
-//   node_2 [label="1: (l1, true)\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
-//   node_3 [label="2: (l3, true)\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
-//   node_5 [label="5: (error, true)\l",peripheries=2,style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
-//   node_6 [label="4: (final, true)\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
-//   node_4 [label="3: (l2, true)\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
-//   node_1 -> node_2 [label="a := 2; b := 2; a := 0\l",color="#FF0000",style=solid,fontname="Helvetica"];
-//   node_2 -> node_3 [label="[a ≥ 2]\l",color="#FF0000",style=solid,fontname="Helvetica"];
-//   node_2 -> node_4 [label="[a < 2]; b := 0\l",color="#000000",style=solid,fontname="Helvetica"];
-//   node_3 -> node_5 [label="[a ≠ 2 ∨ b ≠ 2]\l",color="#FF0000",style=solid,fontname="Helvetica"];
-//   node_3 -> node_6 [label="[a = 2 ∧ b = 2]\l",color="#000000",style=solid,fontname="Helvetica"];
-// }
+digraph arg {
+  label="";
+  node_1 [label="0: (start, true)\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+  node_2 [label="1: (l1, true)\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+  node_3 [label="2: (l3, true)\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+  node_5 [label="5: (error, true)\l",peripheries=2,style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#FF0000",shape=rectangle];
+  node_6 [label="4: (final, true)\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+  node_4 [label="3: (l2, true)\l",style="solid,filled",fontname="Helvetica",fillcolor="#FFFFFF",color="#000000",shape=rectangle];
+  node_1 -> node_2 [label="a := 2; b := 2; a := 0\l",color="#FF0000",style=solid,fontname="Helvetica"];
+  node_2 -> node_3 [label="[a ≥ 2]\l",color="#FF0000",style=solid,fontname="Helvetica"];
+  node_2 -> node_4 [label="[a < 2]; b := 0\l",color="#000000",style=solid,fontname="Helvetica"];
+  node_3 -> node_5 [label="[a ≠ 2 ∨ b ≠ 2]\l",color="#FF0000",style=solid,fontname="Helvetica"];
+  node_3 -> node_6 [label="[a = 2 ∧ b = 2]\l",color="#000000",style=solid,fontname="Helvetica"];
+}
 
 
 // digraph arg {
@@ -74,60 +74,60 @@
 //   node_2 -> node_4 [label="",color="#000000",style=solid,fontname="Helvetica"];
 //   node_3 -> node_6 [label="",color="#000000",style=solid,fontname="Helvetica"];
 // }
-
-digraph arg {
-  label="";
-  
-  // ERROR NODES (Peripheries=2)
-  node_5  [label="", peripheries=2, style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
-  node_10 [label="", peripheries=2, style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
-  node_11 [label="", peripheries=2, style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
-
-  // NODES ON RED PATHS
-  node_1 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
-  node_2 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
-  node_3 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
-  node_7 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
-  node_8 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
-  node_9 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
-
-  // BLACK NODES (Normal Flow)
-  node_4  [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
-  node_6  [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
-  node_12 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
-  node_13 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
-  node_14 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
-  node_15 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
-  node_16 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
-  node_17 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
-  node_18 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
-
-  // RED ERROR PATHS
-  node_1 -> node_2 [color="red", style=solid];
-  node_2 -> node_3 [color="red", style=solid];
-  node_3 -> node_5 [color="red", style=solid];
-  
-  node_1 -> node_7 [color="red", style=solid];
-  node_7 -> node_8 [color="red", style=solid];
-  node_8 -> node_10 [color="red", style=solid];
-  
-  node_2 -> node_9 [color="red", style=solid];
-  node_9 -> node_11 [color="red", style=solid];
-
-  // BLACK NORMAL PATHS
-  node_1 -> node_17 [color="#000000", style=solid];
-  node_17 -> node_18 [color="#000000", style=solid];
-  
-  node_2 -> node_4 [color="#000000", style=solid];
-  node_4 -> node_12 [color="#000000", style=solid];
-  node_12 -> node_13 [color="#000000", style=solid];
-  
-  node_3 -> node_6 [color="#000000", style=solid];
-  node_6 -> node_14 [color="#000000", style=solid];
-  
-  node_7 -> node_15 [color="#000000", style=solid];
-  node_15 -> node_16 [color="#000000", style=solid];
-}
+//
+// digraph arg {
+//   label="";
+//   
+//   // ERROR NODES (Peripheries=2)
+//   node_5  [label="", peripheries=2, style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
+//   node_10 [label="", peripheries=2, style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
+//   node_11 [label="", peripheries=2, style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
+//
+//   // NODES ON RED PATHS
+//   node_1 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
+//   node_2 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
+//   node_3 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
+//   node_7 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
+//   node_8 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
+//   node_9 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="red", shape=rectangle];
+//
+//   // BLACK NODES (Normal Flow)
+//   node_4  [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
+//   node_6  [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
+//   node_12 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
+//   node_13 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
+//   node_14 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
+//   node_15 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
+//   node_16 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
+//   node_17 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
+//   node_18 [label="", style="solid,filled", fontname="Helvetica", fillcolor="#FFFFFF", color="#000000", shape=rectangle];
+//
+//   // RED ERROR PATHS
+//   node_1 -> node_2 [color="red", style=solid];
+//   node_2 -> node_3 [color="red", style=solid];
+//   node_3 -> node_5 [color="red", style=solid];
+//   
+//   node_1 -> node_7 [color="red", style=solid];
+//   node_7 -> node_8 [color="red", style=solid];
+//   node_8 -> node_10 [color="red", style=solid];
+//   
+//   node_2 -> node_9 [color="red", style=solid];
+//   node_9 -> node_11 [color="red", style=solid];
+//
+//   // BLACK NORMAL PATHS
+//   node_1 -> node_17 [color="#000000", style=solid];
+//   node_17 -> node_18 [color="#000000", style=solid];
+//   
+//   node_2 -> node_4 [color="#000000", style=solid];
+//   node_4 -> node_12 [color="#000000", style=solid];
+//   node_12 -> node_13 [color="#000000", style=solid];
+//   
+//   node_3 -> node_6 [color="#000000", style=solid];
+//   node_6 -> node_14 [color="#000000", style=solid];
+//   
+//   node_7 -> node_15 [color="#000000", style=solid];
+//   node_15 -> node_16 [color="#000000", style=solid];
+// }
 
 
 // digraph arg {

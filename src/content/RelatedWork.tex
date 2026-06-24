@@ -9,7 +9,7 @@ The general approach for passing results is to use
 invariants, which can be combined to form a witness~\cite{witness2, witness1, WitnessP}. New witness formats are
 continually being refined within the community, and different methods for
 passing them within algorithms and between different verifiers are being
-xplored.
+explored.
 
 Besides accepted witness formats, other forms have been proposed to pass
 partial results. For instance, CPAchecker~\cite{CPAChecker} uses a so called assumption automaton~\cite{CMC}
@@ -20,7 +20,7 @@ assumption automata and the exchange of witnesses have their own pros and cons.
 To address these issues, the General Intermediate Automaton was proposed~\cite{GIA}.
 
 Many verifiers do not natively support the injection of partial results, so
-"reducers"~\cite{Reducers, Shelf} have been proposed to overcome this limitation. Reducers inject the
+Reducers~\cite{Reducers, Shelf} have been proposed to overcome this limitation. Reducers inject the
 assumptions (invariants) directly into the source code, such that the
 subsequent verification tool does not need to traverse paths that have already
 been explored. Another cooperative method is dynamic program splitting~\cite{Dynamic}, where a

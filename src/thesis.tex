@@ -9,12 +9,12 @@
 
 \newcommand{\vikcim}{Improving Model Checking Portfolio Efficiency through Partial Result Transfer}
 \newcommand{\viktanszek}{\bmemit}
-\newcommand{\vikdoktipus}{TDK REPORT}
+\newcommand{\vikdoktipus}{TDK Thesis}
 \newcommand{\vikmunkatipusat}{tdk report}
 
 \newcommand{\vikkonzulensAMegszolitas}{}
-\newcommand{\vikkonzulensAVezeteknev}{Zsófia}
-\newcommand{\vikkonzulensAKeresztnev}{Ádám}
+\newcommand{\vikkonzulensAVezeteknev}{Ádám}
+\newcommand{\vikkonzulensAKeresztnev}{Zsófia}
 
 \newcommand{\vikkonzulensBMegszolitas}{}
 \newcommand{\vikkonzulensBVezeteknev}{}
@@ -43,7 +43,7 @@
 
 \input{include/tdk-variables}
 \newcommand{\szerzoMeta}{\vikszerzoVezeteknev{} \vikszerzoKeresztnev}
-% \newcommand{\szerzoMeta}{\vikszerzoVezeteknev{} \vikszerzoKeresztnev,kszerzoB} % két szerző esetén
+% \newcommand{\szerzoMeta}{\vikszerzoVezeteknev{} \vikszerzoKeresztnev,kszerzoB} % in case of two authors
 
 \input{include/thesis-en}
 
@@ -61,14 +61,14 @@
 
 %TODO Titlepage -- choose one from below
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-\include{include/titlepage}		   % Szakdolgozat/Diplomaterv címlap
-% \include{include/titlepage-tdk}	% TDK címlap
-%\include{include/titlepage-otdk}   % OTDK címlap
+% \include{include/titlepage}		   % BSc/MSc thesis title page
+% \include{include/titlepage-tdk}	% TDK title page
+\include{include/titlepage-otdk}   % OTDK title page
 
 % Declaration and Abstract
 %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-\include{include/declaration} %TODO Hallgatói nyilatkozat -- TDK és OTDK esetén törlendő!
-% \include{content/abstract}    %TODO Összefoglaló -- TDK és OTDK esetén nem kötelező
+% \include{include/declaration} % Student declaration -- to be removed for TDK/OTDK (removed for OTDK)
+% \include{content/abstract}    %TODO Abstract -- not mandatory for TDK and OTDK
 
 
 % Table of Contents
